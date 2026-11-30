@@ -69,7 +69,7 @@
     const here = (location.hash.slice(2).split(/[/?]/)[0]) || '';
     const tab = (to, ko, en) => `<a class="tab ${here === to ? 'on' : ''}" href="#/${to}">${L(ko, en)}</a>`;
     const tabs = `<div class="tabs">${tab('about', 'GPEIS 소개', 'About')}${tab('programs', '프로그램', 'Programs')}${tab('books', '책', 'Books')}${tab('activities', '활동', 'Activities')}</div>`;
-    const ask = `<a class="btn util ask" href="#/consult"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>${L('MOM INSIGHT 상담', 'Ask a mentor')}</a>`;
+    const ask = `<a class="btn util ask" href="#/consult"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>${L('GP INSIGHT 상담', 'Ask a mentor')}</a>`;
     if (!s) return tabs + `<div class="utils">${ask}<a class="util-link" href="#/school-login">${L('기관 로그인', 'School log-in')}</a><a class="btn primary" href="#/login">${L('로그인 / 가입', 'Log in / Sign up')}</a></div>`;
     const name = { parent: L('우리 가족', 'My family'), teacher: L('선생님 화면', 'Teacher'), admin: L('기관 관리', 'School admin'), staff: L('GP 운영', 'GP staff'), counselor: L('상담 선생님', 'Counsellor') }[s.role];
     return (s.role === 'parent' ? tabs : '') + `<div class="utils">${s.role === 'parent' ? ask : ''}<a class="btn" href="${ROLE_HOME[s.role]}">${name}</a><button class="util-link" data-logout>${L('로그아웃', 'Log out')}</button></div>`;
@@ -348,7 +348,7 @@
       <div class="foot-main">
         <div><a class="logo" href="#/">${LOGO_DOTS}GPEIS</a>
           <p>Listen More, Understand More, Speak Naturally.</p></div>
-        <nav aria-label="${L('바닥 메뉴', 'Footer')}"><a href="#/about">${L('GPEIS 소개', 'About GPEIS')}</a><a href="#/books">${L('책', 'Books')}</a><a href="#/activities">${L('활동', 'Activities')}</a><a href="#/consult">${L('GP MOM INSIGHT 상담', 'Ask GP MOM INSIGHT')}</a><a href="#/school-login">${L('기관 로그인', 'School log-in')}</a><a href="#/app">${L('홈 화면에 추가하기', 'Add to home screen')}</a></nav>
+        <nav aria-label="${L('바닥 메뉴', 'Footer')}"><a href="#/about">${L('GPEIS 소개', 'About GPEIS')}</a><a href="#/books">${L('책', 'Books')}</a><a href="#/activities">${L('활동', 'Activities')}</a><a href="#/consult">${L('GP INSIGHT 상담', 'Ask GP INSIGHT')}</a><a href="#/school-login">${L('기관 로그인', 'School log-in')}</a><a href="#/app">${L('홈 화면에 추가하기', 'Add to home screen')}</a></nav>
       </div>
       <p class="foot-legal">${L('상호 (예시) · 대표 OOO · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-서울-0000호 · 주소 · 고객센터 · 이용약관 · 개인정보 처리방침 · 환불 정책. 결제 회사가 사이트를 심사할 때 이 정보가 모두 보여야 해요. (샘플)',
         'Company name (example) · CEO OOO · Business no. 000-00-00000 · Online sales reg. no. 0000-Seoul-0000 · Address · Customer service · Terms · Privacy notice · Refund policy. The payment company checks that all of this is visible before it approves the site. (sample)')}</p>
@@ -471,7 +471,7 @@
         <div class="op-r">
           ${logo}
           <h1>${sep ? L('2028년 1월 OPEN', 'OPEN in January 2028') : L('2027년 1월 OPEN', 'OPEN in January 2027')}</h1>
-          <div class="op-btns"><a class="btn primary big" href="#/">${L('프로그램 둘러보기', 'See the programmes')}</a><a class="btn big" href="#/consult">${L('GP MOM INSIGHT 상담', 'Ask GP MOM INSIGHT')}</a></div>
+          <div class="op-btns"><a class="btn primary big" href="#/">${L('프로그램 둘러보기', 'See the programmes')}</a><a class="btn big" href="#/consult">${L('GP INSIGHT 상담', 'Ask GP INSIGHT')}</a></div>
         </div>
       </section>
     </main>${foot()}`;
@@ -558,7 +558,7 @@
         <div>
           <span class="eyebrow">${L('창의사교력 GPFIS · 독서 GPGB · 글로벌 미래역량 GPPIS', 'Creative social skills GPFIS · Reading GPGB · Global future skills GPPIS')}</span>
           <h1>${L('<mark class="hl-y">듣는</mark> 영어가 달라야<br><mark class="hl-p">말하는</mark> 영어가 달라집니다.', '<mark class="hl-y">Listen</mark> more,<br><mark class="hl-b">understand</mark> more,<br><mark class="hl-p">speak</mark> naturally.')}</h1>
-          <div class="form-row"><a class="btn primary big" href="#/about">${L('GPEIS 소개 보기', 'About GPEIS')}</a><a class="btn big" href="#/consult">${L('MOM INSIGHT 상담', 'Ask a mentor')}</a></div>
+          <div class="form-row"><a class="btn primary big" href="#/about">${L('GPEIS 소개 보기', 'About GPEIS')}</a><a class="btn big" href="#/consult">${L('GP INSIGHT 상담', 'Ask a mentor')}</a></div>
         </div>
         ${heroBook()}
       </section>
@@ -566,7 +566,7 @@
         <h2><b>Play Kinder</b> <span>${L('킨더 협력 교육기관 프로그램', 'Programme for partner kindergartens')}</span>${doodle('arrow', 'g-d')}</h2>
         <div class="products">${kinderBox()}</div>
       </section>
-      ${group('GPFIS', '', [pblCard(), buyCard(prod('phonics')), buyCard(prod('math'))], '', `<span>${L('창의사교력 프로그램', 'Creative social-skills programmes')}</span> <b class="g-price">₩35,000 <small>/ ${L('월', 'mo')}</small></b>`,
+      ${group('GPFIS', '', [pblCard(), buyCard(prod('phonics')), buyCard(prod('math'))], '', `<span>${L('창의사교력 프로그램', 'Creative social-skills programmes')}</span> <b class="g-price">₩50,000 <small>/ ${L('월', 'mo')}</small></b>`,
         `<div class="g-actions"><button class="btn primary" id="gpfisBuy">${L('구독하기', 'Subscribe')}</button><a class="btn" href="${GPFIS_HOME}" target="_blank" rel="noopener">${L('맛보기', 'Sample')}</a></div>`)}
       ${group('GPGB', L('독서 프로그램', 'Reading programme'), [buyCard(prod('library'))])}
       ${group('GPPIS', L('글로벌 미래역량 프로그램', 'Global future-skills programmes'), [soonCard('Math Lab', '매스 랩'), soonCard('Logic Essay', '로직 에세이')])}
@@ -574,7 +574,7 @@
       ${''/* The family bundle and group-purchase strip was taken out on 11 Nov 2026: pricing bundles and the school route are not planned yet. The checkout still understands "bundle". */}
       <div class="strip consult-strip">
         <img class="ask-pose" src="assets/friends/pose3.webp" alt="">
-        <div><span class="eyebrow">GP MOM INSIGHT</span><br><b>${L('우리 동네 GP MOM INSIGHT에게 상담받기', 'Ask the GP MOM INSIGHT near you')}</b> <span class="dim">${L('자녀를 훌륭하게 키운 선배 엄마들이 교육 경험과 노하우를 나눠 드려요', 'Mothers who have raised their children well share their experience and know-how')}</span></div>
+        <div><span class="eyebrow">GP INSIGHT</span><br><b>${L('우리 동네 GP INSIGHT에게 상담받기', 'Ask the GP INSIGHT near you')}</b> <span class="dim">${L('영어 교육의 모든 궁금증, 전문가와 함께 답을 찾아보세요!', 'Every question about English education: find the answer with an expert!')}</span></div>
         <a class="btn primary" href="#/consult" style="margin-left:auto">${L('상담 문의하기', 'Ask a question')}</a>
       </div>
       ${''/* The four points about how the platform works inside (what opens, child profiles, parent area, school version) were taken out on 11 Nov 2026: not for customers yet. */}
@@ -624,7 +624,7 @@
         <button data-role="admin"><b>${L('원장님으로 보기 (예시)', 'View as principal (example)')}</b><span>${L('해바라기 영어유치원 · 반, 선생님, 원생, 시간표, 이용권', '해바라기 영어유치원 · classes, teachers, children, timetable, licence')}</span></button>
         <button data-role="teacher"><b>${L('선생님으로 보기 (예시)', 'View as teacher (example)')}</b><span>${L('이선생님 · 해바라기반 12명의 진도', '이선생님 · progress of 12 children in 해바라기반')}</span></button>
         <a class="btn" href="#/kid" style="justify-content:center">${L('아이 입장 화면 보기 (교실 태블릿)', 'Child log-in screen (classroom tablet)')}</a>
-        <button data-role="counselor"><b>${L('상담 선생님으로 보기 (예시)', 'View as counsellor (example)')}</b><span>${L('윤선생님 · 서울 강남·서초·송파·강동 GP MOM INSIGHT 문의에 답변', '윤선생님 · answers inquiries for 강남, 서초, 송파 and 강동 in Seoul')}</span></button>
+        <button data-role="counselor"><b>${L('상담 선생님으로 보기 (예시)', 'View as counsellor (example)')}</b><span>${L('윤선생님 · 서울 강남·서초·송파·강동 GP INSIGHT 문의에 답변', '윤선생님 · answers inquiries for 강남, 서초, 송파 and 강동 in Seoul')}</span></button>
         <button data-role="staff"><b>${L('GP 운영자로 보기 (예시)', 'View as GP staff (example)')}</b><span>${L('모든 기관·가정 회원·결제·열람 기록·데이터. 실제로는 GP 전용 주소와 2단계 로그인', 'All schools, families, payments, access log, data. Real version: a GP-only address and two-step login')}</span></button>
       </div>
       <p class="note">${L('단체 구매 문의: 견적서 → 세금계산서 → 계좌이체. 2~4주 무료 체험반 가능 (예시).', 'Group purchase: quote → tax invoice → bank transfer. A 2-4 week free trial class is possible (example).')}</p>
@@ -722,7 +722,6 @@
       <a href="#/family">← ${L('아이 화면으로', 'Back to the children')}</a></aside>`;
     let body = '';
     if (tab === 'subs') {
-      const monthly = API.PLANS.filter(p => fam.subs[p.id] && fam.subs[p.id].status === 'active').reduce((a, p) => a + p.price, 0);
       body = `<h1>${L('구독 관리', 'Subscriptions')}</h1><p class="sub">${L('상품마다 따로 구독하고 따로 해지할 수 있어요.', 'Each product is subscribed to and cancelled on its own.')}</p>
       <div class="panel scroll"><table><tr><th>${L('상품', 'Product')}</th><th>${L('상태', 'Status')}</th><th>${L('결제 수단', 'Method')}</th><th>${L('다음 결제일', 'Next payment')}</th><th class="num">${L('월 요금', 'Per month')}</th><th></th></tr>
       ${API.PLANS.map(p => { const s = fam.subs[p.id];
@@ -730,7 +729,6 @@
         return `<tr><td><span class="chip ${p.id}">${p.name}</span></td><td>${s.status === 'active' ? `<span class="badge ok">${L('구독 중', 'Active')}</span>` : `<span class="badge warn">${L('해지 예약', 'Cancelled, open until end')}</span>`}</td><td>${esc(dv(s.method))}</td><td>${s.status === 'active' ? s.next : L(s.next + '까지 이용', 'Open until ' + s.next)}</td><td class="num">${won(p.price)}</td>
           <td>${s.status === 'active' ? `<button class="btn" data-cancel="${p.id}">${L('해지', 'Cancel')}</button>` : `<button class="btn" data-resume="${p.id}">${L('다시 구독', 'Resume')}</button>`}</td></tr>`; }).join('')}
       </table></div>
-      <div class="panel"><div class="stat"><b>${won(monthly)}</b><span>${L('다음 달 결제 예정 금액 (예시 가격)', 'Next month\'s total (example prices)')}</span></div></div>
       <p class="note">${L('해지 버튼은 가입 버튼만큼 쉽게 (전자상거래법). 해지해도 이미 낸 기간까지는 열려 있어요.', 'Cancelling must be as easy as signing up (e-commerce law). A cancelled product stays open until the paid period ends.')}</p>`;
     } else if (tab === 'billing') {
       body = `<h1>${L('결제 내역', 'Payments')}</h1><p class="sub">${L('카드 영수증은 결제 회사가 보내 드려요.', 'Card receipts come from the payment company.')}</p>
@@ -755,7 +753,7 @@
         ${fam.children.length < 4 ? `<button class="kid add" id="addKid"><span class="plus">+</span><b>${L('아이 추가', 'Add a child')}</b></button>` : ''}</div></div>`;
     } else if (tab === 'consults') {
       const mine = await API.myInquiries();
-      body = `<h1>${L('상담 문의', 'My questions')}</h1><p class="sub">${L('GP MOM INSIGHT에 남긴 문의와 답변이에요.', 'Questions you left for GP MOM INSIGHT, and the answers.')}</p>
+      body = `<h1>${L('상담 문의', 'My questions')}</h1><p class="sub">${L('GP INSIGHT에 남긴 문의와 답변이에요.', 'Questions you left for GP INSIGHT, and the answers.')}</p>
       ${mine.map(q => inquiryCard(q, true)).join('') || `<p class="dim">${L('아직 남긴 문의가 없어요.', 'No questions yet.')}</p>`}
       <a class="btn primary" href="#/consult" style="justify-self:start">${L('새 상담 문의', 'Ask a new question')}</a>`;
     } else if (tab === 'privacy') {
@@ -967,7 +965,7 @@
   const shown = new Set();
   async function staff(tab = '', arg) {
     const o = await API.staffOverview();
-    const TABS = [['', L('한눈에 보기', 'Overview')], ['schools', L('기관', 'Schools')], ['families', L('가정 회원', 'Families')], ['payments', L('결제', 'Payments')], ['consults', L('MOM INSIGHT 문의', 'MOM INSIGHT inquiries')], ['log', L('열람 기록', 'Access log')], ['data', L('데이터 보기', 'Data')]];
+    const TABS = [['', L('한눈에 보기', 'Overview')], ['schools', L('기관', 'Schools')], ['families', L('가정 회원', 'Families')], ['payments', L('결제', 'Payments')], ['consults', L('GP INSIGHT 문의', 'GP INSIGHT inquiries')], ['log', L('열람 기록', 'Access log')], ['data', L('데이터 보기', 'Data')]];
     const side = `<aside class="side"><div class="who"><b>${L('GP 운영자', 'GP staff')}</b>${L('모든 기관·가정 · 2단계 로그인', 'All schools and families · two-step login')}</div>
       ${TABS.map(([k, n]) => `<a href="#/staff${k ? '/' + k : ''}" class="${k === tab || (k === 'schools' && tab === 'school') || (k === 'families' && tab === 'family') ? 'on' : ''}">${n}</a>`).join('')}</aside>`;
     const allReceipts = o.families.flatMap(f => f.receipts.map(r => ({ ...r, fam: f.name, famId: f.id })));
@@ -1040,7 +1038,7 @@
       const { items, counselors } = await API.allInquiries();
       const covered = new Set(counselors.flatMap(c => c.areas));
       const opt = q => `<select data-assign-q="${q.id}" aria-label="${q.id}"><option value="">${L('본사 (미배정)', 'GP head office (none)')}</option>${counselors.map(c => `<option value="${c.id}" ${q.counselor === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select>`;
-      body = `<h1>${L('MOM INSIGHT 문의', 'MOM INSIGHT inquiries')}</h1><p class="sub">${L('모든 지역의 상담 문의예요. 담당 선생님이 없는 지역은 본사가 답하거나 선생님을 배정해요.', 'Inquiries from every area. Where no counsellor covers an area, GP head office answers or assigns one.')}</p>
+      body = `<h1>${L('GP INSIGHT 문의', 'GP INSIGHT inquiries')}</h1><p class="sub">${L('모든 지역의 상담 문의예요. 담당 선생님이 없는 지역은 본사가 답하거나 선생님을 배정해요.', 'Inquiries from every area. Where no counsellor covers an area, GP head office answers or assigns one.')}</p>
       <div class="grid3">
         <div class="panel stat"><b>${items.filter(q => q.status === 'new').length}</b><span>${L('답변 기다리는 문의', 'Waiting for an answer')}</span></div>
         <div class="panel stat"><b>${items.filter(q => !q.counselor).length}</b><span>${L('담당 선생님 없음', 'No counsellor yet')}</span></div>
@@ -1153,7 +1151,7 @@
       <section class="closing">
         <h2>${L('배움의 깊이는 질문에서,<br>성장은 <mark class="hl-g">표현</mark>에서 시작됩니다.', 'Deep learning starts with questions;<br>growth starts with <mark class="hl-g">expression</mark>.')}</h2>
         <p>${L('GP는 아이 스스로 배우고 연결하며 세상을 이해하도록 돕습니다.', 'GP helps children learn, connect and understand the world for themselves.')}</p>
-        <div class="form-row" style="justify-content:center"><a class="btn primary big" href="#/">${L('프로그램 보기', 'See the programmes')}</a><a class="btn big" href="#/consult">${L('GP MOM INSIGHT 상담', 'Ask GP MOM INSIGHT')}</a></div>
+        <div class="form-row" style="justify-content:center"><a class="btn primary big" href="#/">${L('프로그램 보기', 'See the programmes')}</a><a class="btn big" href="#/consult">${L('GP INSIGHT 상담', 'Ask GP INSIGHT')}</a></div>
       </section>
       <p class="note">${L('샘플: 문구는 GP 영어교육·통합교육 자료(2026-11-05)에서 가져왔어요. Start PBL = GP THEME PBL SERIES, Math Lab = GP English Math로 보고 옮겼으니 확인이 필요해요.', 'Sample: the text comes from the GP English and integrated learning document (5 Nov 2026). Start PBL is taken as the GP THEME PBL SERIES and Math Lab as GP English Math; please confirm.')}</p>
     </main>${foot()}`;
@@ -1292,7 +1290,7 @@
             <h3><mark class="hl-b">${L('이 책은', 'About this book')}</mark></h3>
             <ul class="facts">${b.facts ? b.facts.map(f => `<li>${L(f[0], f[1])}</li>`).join('') : `<li>${ser.name} · ${ser.full}</li><li>${esc(b.kind)}</li><li>${b.level === 'K' ? 'K' : 'Level ' + b.level} · ${b.no}</li>${b.pages ? `<li>${L(b.pages + '쪽', b.pages + ' pages')}</li>` : ''}`}</ul>
             <h3><mark class="hl-g">${L('만나는 방법', 'Where to find it')}</mark></h3>
-            <ul class="links">${b.prog ? `<li><a href="#/play/${b.prog}?sample=1">${L('GB Magic Library에서 보기', 'See it in GB Magic Library')}</a></li>` : ''}<li><a href="#/consult">${L('GP MOM INSIGHT에 문의하기', 'Ask GP MOM INSIGHT')}</a></li><li><a href="#/school-login">${L('기관 단체 구매', 'Schools and group orders')}</a></li><li><button class="linkish" id="buyBook">${L('실물 책 구매', 'Buy the printed book')}</button></li></ul>
+            <ul class="links">${b.prog ? `<li><a href="#/play/${b.prog}?sample=1">${L('GB Magic Library에서 보기', 'See it in GB Magic Library')}</a></li>` : ''}<li><a href="#/consult">${L('GP INSIGHT에 문의하기', 'Ask GP INSIGHT')}</a></li><li><a href="#/school-login">${L('기관 단체 구매', 'Schools and group orders')}</a></li><li><button class="linkish" id="buyBook">${L('실물 책 구매', 'Buy the printed book')}</button></li></ul>
           </aside>
         </div>
         <nav class="book-nav"><a href="#/books/${prev.id}">← ${esc(prev.title)}</a><a href="#/books/${next.id}">${esc(next.title)} →</a></nav>
@@ -1342,10 +1340,10 @@
     $app.innerHTML = topbar(authNav()) + `
     <main class="wrap consult">
       <section class="hero" style="padding-block:32px 8px">
-        <span class="eyebrow">GP MOM INSIGHT</span>
-        <h1>${L('우리 동네 GP MOM INSIGHT에게 상담받기', 'Ask the GP MOM INSIGHT near you')}</h1>
-        <p>${L('지역을 고르고 궁금한 점을 남겨 주세요. 그 지역의 GP MOM INSIGHT가 답해 드려요. 회원이 아니어도 문의할 수 있어요.', 'Pick your area and leave your question. The GP MOM INSIGHT for that area will answer. You do not need an account.')}</p>
-        <div class="mi-about"><b>GP MOM INSIGHT <small>${L('지피 맘 인사이트 · 프리미엄 학부모 교육 멘토링', 'Premium mentoring for parents')}</small></b><p>${L('자녀를 훌륭하게 성장시킨 엄마들이 교육 경험과 통찰을 나누고, 다음 세대 부모에게 실질적인 교육 노하우를 전하는 학부모 멘토링 프로그램입니다.', 'A mentoring programme for parents: mothers who have raised their children well share their experience and insight, and pass real know-how on to the next generation of parents.')}</p><em>${L('먼저 경험한 엄마에게 배우는 자녀교육의 지혜', 'Wisdom about raising children, from mothers who have been there')}</em></div>
+        <span class="eyebrow">GP INSIGHT</span>
+        <h1>${L('우리 동네 GP INSIGHT에게 상담받기', 'Ask the GP INSIGHT near you')}</h1>
+        <p>${L('지역을 고르고 궁금한 점을 남겨 주세요. 그 지역의 GP INSIGHT가 답해 드려요. 회원이 아니어도 문의할 수 있어요.', 'Pick your area and leave your question. The GP INSIGHT for that area will answer. You do not need an account.')}</p>
+        <div class="mi-about"><b>GP INSIGHT <small>${L('GP 인사이트 · 영어 교육 전문가 상담', 'Advice from English education experts')}</small></b><p>${L('현장 경험과 전문성을 갖춘 영어 교육 전문가들의 맞춤 상담을 만나보세요.', 'Meet English education experts with real classroom experience for advice made for your child.')}</p><em>${L('영어 교육의 모든 궁금증, 전문가와 함께 답을 찾아보세요!', 'Every question about English education: find the answer with an expert!')}</em></div>
       </section>
       <div class="consult-grid">
         <section class="panel">
@@ -1356,7 +1354,7 @@
             <select id="dong" aria-label="${L('읍·면·동', 'Neighbourhood')}" ${dongs.length ? '' : 'disabled'}><option value="">${dongs.length ? L('읍·면·동 고르기', 'Pick a neighbourhood') : L('읍·면·동 (시·군·구를 먼저 골라 주세요)', 'Neighbourhood (pick a district first)')}</option>${dongs.map(x => `<option ${x === st.dong ? 'selected' : ''}>${x}</option>`).join('')}</select>
           </div>
           ${st.sido === '서울특별시' ? `<p class="dim" style="font-size:13px;margin:12px 0 6px">${L('지도에서 구를 눌러도 돼요 (간단한 지도, 샘플)', 'Or tap a district on the map (simplified, sample)')}</p>${seoulMap(g => API.counselorFor('서울특별시', g) ? 'on' : '', st.gu)}` : R.tiles[st.sido] ? `<p class="dim" style="font-size:13px;margin:12px 0 6px">${L('지도에서 시·군·구를 눌러도 돼요 (간단한 지도, 샘플)', 'Or tap a district on the map (simplified, sample)')}</p>${areaMap(st.sido, g => API.counselorFor(st.sido, g) ? 'on' : '', st.gu)}` : ''}
-          <div class="note" style="margin-top:12px">${st.gu ? (c ? L(`${st.sido} ${st.gu} 담당: <b>${c.name}</b>`, `Counsellor for ${st.gu}: <b>${c.name}</b>`) : L(`${st.gu}에는 아직 담당 GP MOM INSIGHT가 없어서 GP 본사에서 답해 드려요.`, `No GP MOM INSIGHT for ${st.gu} yet, so GP head office will answer.`)) : !gus.length ? L(`${st.sido}는 시·군·구가 없어서 읍·면·동만 고르면 돼요. GP 본사에서 답해 드려요.`, `${st.sido} has no districts, so just pick the neighbourhood. GP head office will answer.`) : st.sido === '서울특별시' ? L('색칠된 구에는 담당 GP MOM INSIGHT가 있어요.', 'Coloured districts already have a GP MOM INSIGHT.') : L('시·군·구를 고르면 담당 GP MOM INSIGHT가 있는지 알려 드려요.', 'Pick a district to see whether it has a GP MOM INSIGHT.')}</div>
+          <div class="note" style="margin-top:12px">${st.gu ? (c ? L(`${st.sido} ${st.gu} 담당: <b>${c.name}</b>`, `Counsellor for ${st.gu}: <b>${c.name}</b>`) : L(`${st.gu}에는 아직 담당 GP INSIGHT가 없어서 GP 본사에서 답해 드려요.`, `No GP INSIGHT for ${st.gu} yet, so GP head office will answer.`)) : !gus.length ? L(`${st.sido}는 시·군·구가 없어서 읍·면·동만 고르면 돼요. GP 본사에서 답해 드려요.`, `${st.sido} has no districts, so just pick the neighbourhood. GP head office will answer.`) : st.sido === '서울특별시' ? L('색칠된 구에는 담당 GP INSIGHT가 있어요.', 'Coloured districts already have a GP INSIGHT.') : L('시·군·구를 고르면 담당 GP INSIGHT가 있는지 알려 드려요.', 'Pick a district to see whether it has a GP INSIGHT.')}</div>
         </section>
         <form class="panel" id="qform" novalidate>
           <h2>2. ${L('문의 남기기', 'Leave your question')}</h2>
@@ -1375,7 +1373,7 @@
           <label class="full">${L('문의 내용', 'Your question')}<textarea id="qt" rows="5" required placeholder="${L('예: 만 5세 아이에게 어떤 프로그램이 맞을까요?', 'e.g. Which programme suits my 5-year-old?')}"></textarea></label>
           <label class="switch consent"><input type="checkbox" id="qok"> <span>${L('[필수] 상담을 위해 이름, 연락처, 아이 나이, 문의 내용을 수집·이용하는 데 동의해요. 상담이 끝나고 1년 뒤 지워요. 동의하지 않으면 문의할 수 없어요.', '[Required] I agree that my name, contact, child\'s age and question are collected and used to answer me. They are deleted 1 year after the consultation. Without this, the question cannot be sent.')}</span></label>
           <button class="btn primary big" id="qsend">${L('문의 보내기', 'Send my question')}</button>
-          <p class="note">${L('샘플이라 실제로 보내지지 않아요. 실제 버전에서는 담당 GP MOM INSIGHT에 알림이 가고, 답변은 선택한 방법으로 와요.', 'Nothing is really sent in the sample. The real version notifies the GP MOM INSIGHT, and the answer comes the way you chose.')}</p>
+          <p class="note">${L('샘플이라 실제로 보내지지 않아요. 실제 버전에서는 담당 GP INSIGHT에 알림이 가고, 답변은 선택한 방법으로 와요.', 'Nothing is really sent in the sample. The real version notifies the GP INSIGHT, and the answer comes the way you chose.')}</p>
         </form>
       </div>
     </main>${foot()}`;
@@ -1406,7 +1404,7 @@
   async function counselor(view) {
     const { me, items } = await API.counselorInbox('cs1');
     const show = view === 'done' ? items.filter(q => q.status === 'answered') : items.filter(q => q.status !== 'answered');
-    const side = `<aside class="side"><div class="who"><b>${me.name}</b>${L('GP MOM INSIGHT 멘토', 'GP MOM INSIGHT mentor')}</div>
+    const side = `<aside class="side"><div class="who"><b>${me.name}</b>${L('GP INSIGHT 멘토', 'GP INSIGHT mentor')}</div>
       <a href="#/counselor" class="${view !== 'done' ? 'on' : ''}">${L('새 문의', 'New')} <span class="badge warn">${items.filter(q => q.status !== 'answered').length}</span></a>
       <a href="#/counselor/done" class="${view === 'done' ? 'on' : ''}">${L('답변 완료', 'Answered')}</a>
       <div class="note" style="margin-top:10px">${L('맡은 지역', 'Your areas')}: ${me.areas.map(a => a.replace('서울특별시 ', '')).join(', ')}</div></aside>`;
