@@ -8,7 +8,7 @@
   const plusMonth = d => { const x = new Date(d); x.setMonth(x.getMonth() + 1); return x.toISOString().slice(0, 10); };
 
   const PRODUCTS = [
-    { id: 'library', name: 'GB Magic Library', ko: '매직 라이브러리', price: 50000, color: 'gb',
+    { id: 'library', name: 'GB Magic Library', ko: '매직 라이브러리', price: 60000, color: 'gb',
       line: '144권의 책에서 시작하는 읽기·탐구·영어 글쓰기. 책 속에서 질문을 찾고, 생각을 나만의 글로.', unit: '권', total: 12,
       lineEn: 'Reading, exploring and writing in English, starting from 144 books. Find questions in books and put your own thoughts into words.', unitEn: ' books' },
     { id: 'math', name: 'Fresh Math', ko: '프레시 매스', price: 35000, color: 'math',
@@ -22,7 +22,7 @@
   const PBL = { id: 'pbl', name: 'Start PBL', ko: '스타트 PBL', price: 35000, color: 'pbl', line: '', unit: '미션', total: 12, lineEn: '', unitEn: ' missions' };
   const PLANS = [
     { id: 'gpfis', name: 'GPFIS', ko: '창의사교력 프로그램', en: 'Creative social-thinking programme', price: 35000, parts: ['pbl', 'phonics', 'math'] },
-    { id: 'library', name: 'GB Magic Library', ko: '독서 프로그램', en: 'Reading programme', price: 50000, parts: ['library'] }
+    { id: 'library', name: 'GB Magic Library', ko: '독서 프로그램', en: 'Reading programme', price: 60000, parts: ['library'] }
   ];
   const planOf = id => PLANS.find(pl => pl.id === id || pl.parts.includes(id));
   const BUNDLE = 99000;   // example only: the three subscribable programmes cost 120,000 separately (GPKIS 35,000 each, GPPIS 50,000 each)
@@ -40,7 +40,7 @@
       lastPlayed: i % 5 === 3 ? '2주 전' : (i % 3 === 0 ? '오늘' : (i % 3 === 1 ? '어제' : '3일 전'))
     }));
     return {
-      version: 9,
+      version: 10,
       // Other schools, as GP staff see them in the list (only the first school is filled in for the sample).
       otherSchools: [
         { id: 'sch2', name: '별빛 영어학원 (분당)', admin: '한실장', products: ['math', 'phonics'], seats: 30, used: 27, status: '이용 중', paid: '입금 완료', to: '2028-02-29' },
@@ -96,7 +96,7 @@
             gpfis: { status: 'active', since: '2027-03-02', next: plusMonth(t), method: '신용카드 ****1234' }
           },
           receipts: [
-            { date: '2027-03-02', item: 'GB Magic Library 3월', amount: 50000, method: '카카오페이' },
+            { date: '2027-03-02', item: 'GB Magic Library 3월', amount: 60000, method: '카카오페이' },
             { date: '2027-03-02', item: 'GPFIS 3월 (Start PBL · Let’s Go Readers · Fresh Math)', amount: 35000, method: '신용카드 ****1234' }
           ],
           coupons: [
@@ -129,7 +129,7 @@
   }
 
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.version === 9) return d; } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.version === 10) return d; } catch (e) {}
     const d = seed(); save(d); return d;
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }

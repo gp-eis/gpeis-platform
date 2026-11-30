@@ -379,65 +379,54 @@
     { src: 5, half: 'l', title: 'What is a national park?', q: 'What is a national park?', say: 'It is a protected place.' },
     { src: 6, half: 'r', title: 'Look at the animals!', q: 'What animal do you see?', say: 'I see ___.', choices: ['a monkey', 'a giraffe', 'an elephant', 'a lion'] }];
   const kbPage = a => `background-image:url(assets/worksheets/ees-park-ranger-${a.src}.png);background-position:${a.half === 'r' ? '100%' : '0'} 0`;
-  const kbState = KB.map(a => ({ pick: a.choices ? a.choices[0] : '', stars: 0, url: '', heard: [] }));
+  const kbState = KB.map(a => ({ pick: a.choices ? a.choices[0] : '', stars: 0 }));
   const kbWords = s => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
   function kinderBook(start) {
-    let n = start, rec = null, sr = null, timer = null;
+    // 30 Nov 2026 (boss): no speaking (too hard for the children); the right page is 듣고 쓰기 (listen and write), like
+    // Let's Go Readers' dictation: press the horn, hear the worksheet's sentence, tap the word cards in order into the slots.
+    let n = start;
     const ov = document.createElement('div'); ov.className = 'kb-ov'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-    const close = () => { stop(); ov.remove(); document.body.style.overflow = ''; };
-    const sentence = i => KB[i].say.replace('___', kbState[i].pick);
-    function stop() { try { sr && sr.stop(); } catch (e) {} try { rec && rec.state !== 'inactive' && rec.stop(); } catch (e) {} clearTimeout(timer); }
+    const close = () => { try { speechSynthesis.cancel(); } catch (e) {} ov.remove(); document.body.style.overflow = ''; };
+    const sentence = i => KB[i].say.replace('___', KB[i].choices ? KB[i].choices[0] : '');
+    const voice = () => { try { const v = speechSynthesis.getVoices().filter(x => /^en[-_]US/i.test(x.lang)); return v.find(x => /female|samantha|aria|jenny|zira|google us/i.test(x.name)) || v[0]; } catch (e) { return null; } };
+    const speak = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.8; const v = voice(); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} };
+    const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } if (b.join() === a.join() && b.length > 1) b.push(b.shift()); return b; };
     function draw() {
-      const a = KB[n], st = kbState[n], words = sentence(n).split(' '), heard = new Set(st.heard);
-      ov.innerHTML = `<div class="kb-book" role="dialog" aria-label="Speaking Book">
+      const a = KB[n], st = kbState[n], words = sentence(n).split(' '), done = st.stars === 3;
+      ov.innerHTML = `<div class="kb-book" role="dialog" aria-label="Activity Book">
         <button class="kb-x" aria-label="${L('닫기', 'Close')}">✕</button>
         <div class="kb-lp" style="${kbPage(a)}"></div>
         <div class="kb-rp">
-          <p class="kb-n">${n + 1} / ${KB.length}</p>
+          <p class="kb-n">${n + 1} / ${KB.length} · ${L('듣고 쓰기', 'Listen and write')}</p>
           <h3>${a.q}</h3>
-          ${a.choices ? `<div class="kb-chips">${a.choices.map(c => `<button class="${c === st.pick ? 'on' : ''}" data-pick="${c}">${c}</button>`).join('')}</div>` : ''}
-          <div class="kb-say">${words.map(w => `<span class="${st.heard.length ? (heard.has(kbWords(w)[0]) ? 'g' : 'p') : ''}">${w}</span>`).join(' ')}</div>
-          <div class="kb-row"><button class="kb-mic">${L('🎤 말하기', '🎤 Say it!')}</button><div class="kb-stars">${[1, 2, 3].map(k => `<i class="${k <= st.stars ? 'on' : ''}">★</i>`).join('')}</div></div>
-          <p class="kb-msg"></p>
-          <div class="kb-row">${st.url ? `<button class="kb-listen">▶ ${L('내 목소리 듣기', 'Listen to me!')}</button>` : ''}</div>
+          <div class="kb-row"><button class="kb-horn" aria-label="${L('듣기', 'Listen')}">🔊 ${L('듣기', 'Listen')}</button><p class="kb-msg">${done ? L('아주 잘했어요!', 'Great job!') : L('잘 듣고 순서대로 눌러요.', 'Listen, then tap the words in order.')}</p></div>
+          <div class="kb-slots ${done ? 'done' : ''}">${words.map((w, i) => `<button class="kb-slot ${done ? 'in' : i ? '' : 'next'}">${done ? w : ''}</button>`).join('')}</div>
+          <div class="kb-tiles">${done ? '' : shuffle(words.map((w, i) => i)).map(i => `<button class="kb-tile" data-i="${i}">${words[i]}</button>`).join('')}</div>
+          <div class="kb-row"><div class="kb-stars">${[1, 2, 3].map(k => `<i class="${k <= st.stars ? 'on' : ''}">★</i>`).join('')}</div>${done ? `<button class="kb-again">↺ ${L('다시 하기', 'Again')}</button>` : ''}</div>
           <div class="kb-nav"><button class="kb-prev" ${n ? '' : 'disabled'}>‹ ${L('이전', 'Back')}</button>
             <span class="kb-dots">${KB.map((x, i) => `<i class="${i === n ? 'on' : kbState[i].stars ? 'done' : ''}"></i>`).join('')}</span>
             <button class="kb-next">${n < KB.length - 1 ? L('다음', 'Next') + ' ›' : L('다 했어요!', 'All done!')}</button></div>
         </div></div>`;
       ov.querySelector('.kb-x').onclick = close;
-      ov.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { st.pick = b.dataset.pick; st.heard = []; st.stars = 0; draw(); });
-      ov.querySelector('.kb-prev').onclick = () => { stop(); n--; draw(); };
-      ov.querySelector('.kb-next').onclick = () => { stop(); if (n < KB.length - 1) { n++; draw(); } else close(); };
-      const ls = ov.querySelector('.kb-listen'); if (ls) ls.onclick = () => new Audio(st.url).play().catch(() => {});
-      ov.querySelector('.kb-mic').onclick = e => listen(e.currentTarget);
-    }
-    async function listen(btn) {
-      const msg = ov.querySelector('.kb-msg'), st = kbState[n], target = kbWords(sentence(n));
-      if (btn.classList.contains('on')) { stop(); return; }
-      let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-      catch (e) { msg.textContent = L('마이크를 쓸 수 있게 허락해 주세요.', 'Please allow the microphone.'); return; }
-      btn.classList.add('on'); btn.textContent = L('■ 듣고 있어요…', '■ Listening…'); msg.textContent = '';
-      const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => chunks.push(e.data);
-      let heard = [];
-      rec.onstop = () => {
-        stream.getTracks().forEach(t => t.stop());
-        const got = target.filter(w => heard.includes(w)).length, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const stars = !SR ? 3 : got >= target.length ? 3 : got >= Math.ceil(target.length * 0.6) ? 2 : got ? 1 : 0;
-        if (stars >= st.stars) { st.stars = stars; st.heard = SR ? heard : target; if (st.url) URL.revokeObjectURL(st.url); st.url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); }
-        draw();
-        ov.querySelector('.kb-msg').textContent = stars === 3 ? L('아주 잘했어요!', 'Great job!') : stars ? L('잘했어요! 한 번 더 해 볼까요?', 'Good try! Say it again?') : L('잘 안 들렸어요. 크게 말해 봐요!', "I couldn't hear you. Say it loudly!");
-      };
-      try { rec.start(); } catch (e) { stream.getTracks().forEach(t => t.stop()); btn.classList.remove('on'); btn.textContent = L('🎤 말하기', '🎤 Say it!'); msg.textContent = L('녹음을 시작할 수 없어요. 다시 눌러 주세요.', 'Recording could not start. Press again.'); return; }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) {
-        sr = new SR(); sr.lang = 'en-US'; sr.interimResults = true; sr.continuous = false;
-        sr.onresult = e => { heard = kbWords([...e.results].map(r => r[0].transcript).join(' '));
-          ov.querySelectorAll('.kb-say span').forEach(s => s.className = heard.includes(kbWords(s.textContent)[0]) ? 'g' : ''); };
-        sr.onend = () => { try { rec.state !== 'inactive' && rec.stop(); } catch (e) {} };
-        try { sr.start(); } catch (e) {}
-      }
-      timer = setTimeout(stop, 8000);
+      ov.querySelector('.kb-prev').onclick = () => { n--; draw(); };
+      ov.querySelector('.kb-next').onclick = () => { if (n < KB.length - 1) { n++; draw(); } else close(); };
+      ov.querySelector('.kb-horn').onclick = () => speak(sentence(n));
+      const ag = ov.querySelector('.kb-again'); if (ag) ag.onclick = () => { st.stars = 0; draw(); };
+      let at = 0, miss = 0;
+      const slots = ov.querySelectorAll('.kb-slot'), msg = ov.querySelector('.kb-msg');
+      const say1 = w => speak(w.replace(/[.!?,]/g, ''));   // user 30 Nov: every card is heard, to help the children
+      slots.forEach((sl, i) => sl.onclick = () => { if (sl.textContent) say1(words[i]); });
+      ov.querySelectorAll('.kb-tile').forEach(t => t.onclick = () => {
+        say1(t.textContent);
+        if (+t.dataset.i !== at && words[+t.dataset.i] !== words[at]) {   // wrong word: shake and say the sentence again
+          miss++; t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); msg.textContent = L('다시 들어 봐요!', 'Listen again!'); setTimeout(() => speak(sentence(n)), 900); return; }
+        t.classList.add('used'); slots[at].textContent = words[at]; slots[at].className = 'kb-slot in'; at++;
+        if (at < words.length) { slots[at].classList.add('next'); msg.textContent = L('잘했어요! 다음 단어는?', 'Good! What comes next?'); return; }
+        st.stars = Math.max(st.stars, miss === 0 ? 3 : miss <= 2 ? 2 : 1);
+        ov.querySelector('.kb-slots').classList.add('done'); msg.textContent = L('아주 잘했어요!', 'Great job!'); setTimeout(() => speak(sentence(n)), 800);
+        ov.querySelectorAll('.kb-stars i').forEach((s, i) => s.classList.toggle('on', i < st.stars));
+      });
+      if (!done) setTimeout(() => speak(sentence(n)), 400);
     }
     draw();
   }
@@ -450,9 +439,9 @@
       <div class="ks-player"><video id="ksVideo" controls playsinline preload="metadata" poster="assets/kinder/sample-1.webp" src="assets/kinder/sample-1.mp4"></video></div>
       <div class="ks-list">${V.map(([t, n], i) => `<button class="ks-item ${i ? '' : 'on'}" data-v="${n}"><img src="assets/kinder/sample-${n}.webp" alt=""><b>${n}</b><span>${t}</span></button>`).join('')}</div>
       <section class="kb-sec">
-        <h2>Speaking Book <span>${L('Park Ranger 워크시트로 말해 봐요', 'Speak with the Park Ranger worksheet')}</span></h2>
+        <h2>Activity Book <span>${L('Park Ranger 워크시트로 듣고 써 봐요', 'Listen and write with the Park Ranger worksheet')}</span></h2>
         <div class="kb-shelf">
-          <button class="kb-cover" data-kb="0" aria-label="${L('Speaking Book 열기', 'Open the Speaking Book')}"><span>Park Ranger · Speaking Book</span></button>
+          <button class="kb-cover" data-kb="0" aria-label="${L('Speaking Book 열기', 'Open the Speaking Book')}"><span>Park Ranger · Activity Book</span></button>
           <p class="kb-hint">${L('표지를 눌러 책을 열어요.', 'Tap the cover to open the book.')}</p>
         </div>
       </section>

@@ -2051,3 +2051,24 @@ html[lang="en"] .bp-lead { max-width: 36em; }
 .kb-shelf { grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 26px 20px 20px; }
 .kb-shelf .kb-cover { width: 240px; }
 .kb-hint { margin: 0; font: 600 16px var(--round); color: #2f7d4f; }
+/* 30 Nov (boss): the Play Kinder book traces instead of speaking */
+.kb-trace { position: relative; width: 100%; aspect-ratio: 760 / 300; background: #fff; border: 2px solid #e7dcc6; border-radius: 18px; touch-action: none; }
+.kb-trace canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kb-ink { cursor: crosshair; touch-action: none; }
+.kb-clear { font: 600 18px 'Fredoka', var(--round); padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+/* 30 Nov (boss): 듣고 쓰기 instead of speaking or tracing (like Let's Go Readers' dictation) */
+.kb-horn { min-width: 130px; height: 64px; padding: 0 22px; border: 0; border-radius: 999px; background: linear-gradient(#ffe36a, #ffc93c); box-shadow: 0 6px 0 #c9921a; color: #4a2508; font: 700 22px 'Fredoka', var(--round); cursor: pointer; }
+.kb-horn:active { translate: 0 4px; box-shadow: 0 2px 0 #c9921a; }
+.kb-slots { display: flex; flex-wrap: wrap; gap: 10px; min-height: 70px; }
+.kb-slot { min-width: 90px; height: 64px; padding: 0 12px; display: grid; place-items: center; border-radius: 16px; border: 3px dashed #d9c3a0; font: 700 28px 'Fredoka', var(--round); color: var(--ink); }
+.kb-slot.next { border-color: #e2441a; background: #fff1ec; }
+.kb-slot.in { border: 3px solid #ffc93c; background: #fff7d6; }
+.kb-slots.done .kb-slot { border-color: #8fd26f; background: #e3f6d9; }
+.kb-tiles { display: flex; flex-wrap: wrap; gap: 12px; min-height: 66px; }
+.kb-tile { height: 62px; min-width: 80px; padding: 0 18px; border: 0; border-radius: 18px; background: linear-gradient(#7ccf98, #2f7d4f); box-shadow: 0 6px 0 #1d5236; color: #fff; font: 700 28px 'Fredoka', var(--round); cursor: pointer; transition: transform .15s; }
+.kb-tile:hover { transform: translateY(-3px) rotate(-2deg); }
+.kb-tile.used { visibility: hidden; }
+.kb-tile.no { animation: kbNo .4s; } @keyframes kbNo { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.kb-again { font: 600 18px 'Fredoka', var(--round); padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.kb-rp .kb-row .kb-msg { flex: 1; }
+.kb-slot { font-family: inherit; background: transparent; cursor: pointer; } .kb-slot:not(.in) { cursor: default; } .kb-slot.in { font: 700 28px "Fredoka", var(--round); }
