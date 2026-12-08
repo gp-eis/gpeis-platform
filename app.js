@@ -1376,6 +1376,7 @@
         <div class="panel"><h2>${L('아이', 'Children')}</h2><table>${f.children.map(c => `<tr><td><img class="mini-face" src="${face(c.face)}" alt="">${esc(c.name)}</td><td>${L('레벨', 'Level')} ${c.level}</td><td>${c.fromSchool ? L('기관에서 연결', 'Linked from school') : ''}</td></tr>`).join('')}</table></div>
         <div class="panel"><h2>${L('구독', 'Subscriptions')}</h2><table>${[...P, prod('gpfis')].filter(p => f.subs[p.id]).map(p => `<tr><td><span class="chip ${p.id}">${p.name}</span></td><td>${f.subs[p.id].status === 'active' ? L('구독 중', 'Active') : L('해지 예약', 'Cancelled')}</td><td>${esc(dv(f.subs[p.id].method))}</td><td>${f.subs[p.id].next}</td></tr>`).join('') || `<tr><td class="dim">${L('구독 없음', 'No subscriptions')}</td></tr>`}</table></div>
       </div>
+      <div class="panel"><h2>${L('이용 기록', 'Usage')}</h2><p class="sub" style="margin:0 0 10px">${L('아이별 달력, 프로그램별 시간, 많이 연 자료가 있어요.', 'Each child\'s calendar, time per programme and most-opened materials.')}</p><a class="btn primary" href="#/staff/usage/fam-${f.id}">${L('이 가정 이용 기록 자세히 보기 →', 'See this family\'s usage in detail →')}</a></div>
       <div class="panel scroll"><h2>${L('결제', 'Payments')}</h2><table>${f.receipts.map(r => `<tr><td>${r.date}</td><td>${esc(dv(r.item))}</td><td>${esc(dv(r.method))}</td><td class="num">${won(r.amount)}</td><td><button class="btn" data-x>${L('환불', 'Refund')}</button></td></tr>`).join('') || `<tr><td class="dim">${L('결제 없음', 'No payments')}</td></tr>`}</table></div>
       <div class="form-row"><button class="btn" data-x>${L('구독 직접 켜기 (오류 시)', 'Switch a subscription on by hand (if something broke)')}</button><button class="btn" data-x>${L('쿠폰 보내기', 'Send a coupon')}</button><button class="btn" data-x>${L('탈퇴 처리 (데이터 삭제)', 'Close account (delete data)')}</button></div>
       <p class="note">${L('카드 번호는 GP도 볼 수 없어요 (결제 회사에만 있어요). 아이의 음성·그림은 기기에만 있어서 여기에 없어요.', 'GP cannot see card numbers either (only the payment company has them). Children\'s voices and drawings stay on the device, so they are not here.')}</p>`;
@@ -1411,7 +1412,7 @@
     } else if (tab === 'usage') {
       if (arg && arg.startsWith('fam-')) {   // one family's per-child record: ask why first, like other screens with children's information
         const key = 'usage-' + arg, f = o.families.find(x => x.id === arg.slice(4));
-        if (f && !shown.has(key)) { askWhy(L(`${f.name} 님 가정 이용 기록 (아이별)`, `${f.name} family usage (per child)`), () => { shown.add(key); staff('usage', arg); }); return; }
+        if (f && !shown.has(key) && !shown.has('family:' + f.id)) { askWhy(L(`${f.name} 님 가정 이용 기록 (아이별)`, `${f.name} family usage (per child)`), () => { shown.add(key); staff('usage', arg); }); return; }
       }
       body = usagePage(o, arg);
     } else if (tab === 'alimtalk') {
