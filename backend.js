@@ -33,14 +33,15 @@
     const faces = ['penny', 'syd', 'ria', 'don', 'gerry', 'wanda', 'coover', 'coover-beekeeper'];
     const pics = ['🍎', '⭐', '🐱', '🚗', '🌈', '🐟', '🌻', '🎈', '🐻'];
     const rnd = (i, n) => (i * 7 + n * 3) % (n + 1);
+    let s;
     const students = kids.map((name, i) => ({
       id: 's' + i, name, face: faces[i % faces.length], classId: i < 12 ? 'c1' : 'c2',
       picPass: [pics[i % 9], pics[(i + 3) % 9], pics[(i + 5) % 9]],
       progress: { library: rnd(i, 12), math: rnd(i + 1, 4), phonics: rnd(i + 2, 8) },
       lastPlayed: i % 5 === 3 ? '2주 전' : (i % 3 === 0 ? '오늘' : (i % 3 === 1 ? '어제' : '3일 전'))
     }));
-    return {
-      version: 11,
+    s = {
+      version: 13,
       // Other schools, as GP staff see them in the list (only the first school is filled in for the sample).
       otherSchools: [
         { id: 'sch2', name: '별빛 영어학원 (분당)', admin: '한실장', products: ['math', 'phonics'], seats: 30, used: 27, status: '이용 중', paid: '입금 완료', to: '2028-02-29' },
@@ -107,7 +108,7 @@
       },
       school: {
         id: 'sch1', name: '해바라기 영어유치원', admin: '박원장',
-        licence: { products: ['library', 'math', 'phonics'], seats: 50, used: 36, from: '2027-03-02', to: '2028-02-29' },
+        licence: { products: ['library', 'math', 'phonics'], seats: 50, used: 36, from: '2027-03-02', to: '2028-02-29', state: 'on' },
         classes: [
           { id: 'c1', name: '해바라기반', teacher: '이선생님', code: 'SUN482', level: 'B', months: { library: 1, math: 1, phonics: 1 } },
           { id: 'c2', name: '별님반', teacher: '최선생님', code: 'STR915', level: 'A', months: { library: 1, math: 1, phonics: 1 }, count: 14 },
@@ -126,14 +127,68 @@
         students
       }
     };
+    s.activity = schoolHistory(s.school); s.schoolNotices = SEED_NOTICES.slice();
+    return s;
   }
 
+  /* 8 Dec 2026: what school teachers and classroom tablets do, so the 관리자 site shows real records.
+     One line per action: d = date, t = time, who = teacher id (t1…) or child id (s0…), kind = login | lesson | material | play,
+     prog / mat / how / mins. live = made while showing the demo (shown as 방금 on the staff side). History is made from the ids. */
+  const MATS = {
+    library: [['Reading Book · Level A · 8', 'B'], ['Reading Book · Level B · 8', 'B'], ['Workbook · Level B · 8', 'W'], ['My Mate (Gerry가 읽어 주기)', 'S'], ['THINK 과학 영상', 'V'], ['CREATE 활동', 'G']],
+    math: [['Week 1 · 수업 영상', 'V'], ['Week 1 · 게임', 'G'], ['Week 1 워크시트', 'W'], ['Week 2 · 원 찾기 영상', 'V'], ['Week 2 · 게임', 'G'], ['Discussion (말하기)', 'S']],
+    phonics: [['Ruby 1 · Daily Essay 영상', 'V'], ['Ruby 1 · Alphabet Reading', 'G'], ['Ruby 1 워크시트', 'W'], ['Ruby 1 · Dictation', 'G'], ['Ruby 1 · Speaking Time', 'S'], ['Ruby 1 · Library 책', 'B']]
+  };
+  const HOW = { V: '교실 화면에 틀기', W: '인쇄', S: '반 전체 말하기', G: '태블릿으로 같이 하기', B: '태블릿으로 같이 하기' };
+  const hh = str => { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; return h >>> 0; };
+  const rn = (k, lo, hi) => lo + hh(k) % (hi - lo + 1);
+  const dayStr = off => { const x = new Date('2027-03-15T12:00:00'); x.setDate(x.getDate() - off); return x.toISOString().slice(0, 10); };
+  const hm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  function schoolHistory(school) {
+    const out = [], weekday = off => off % 7 !== 1 && off % 7 !== 2;   // 15 March 2027 is a Monday
+    school.teachers.filter(t => t.status === '사용 중').forEach(t => {
+      const c = school.classes.find(x => t.classes.includes(x.id)); if (!c) return;
+      const progs = Object.keys(c.months).filter(p => c.months[p] && school.licence.products.includes(p));
+      for (let off = 27; off >= 0; off--) {   // off 0 = this morning, so the demo opens with today's records
+        if (!weekday(off) || (off && rn(t.id + 'skip' + off, 0, 5) === 0)) continue;
+        out.push({ d: dayStr(off), t: hm(8, rn(t.id + 'lt' + off, 30, 55)), who: t.id, kind: 'login', cls: c.id });
+        const n = off ? rn(t.id + 'n' + off, 1, 3) : rn(t.id + 'n0', 1, 2);
+        for (let i = 0; i < n; i++) {
+          const p = progs[rn(t.id + 'p' + off + i, 0, progs.length - 1)], m = MATS[p][rn(t.id + 'm' + off + i, 0, MATS[p].length - 1)];
+          out.push({ d: dayStr(off), t: hm(9 + i * 2, rn(t.id + 'mi' + off + i, 0, 5) * 10), who: t.id, kind: m[1] === 'W' || m[1] === 'V' ? 'material' : 'lesson', cls: c.id, prog: p, mat: m[0], how: HOW[m[1]], mins: rn(t.id + 'mn' + off + i, 5, 30) });
+        }
+      }
+    });
+    school.students.forEach((k, i) => {
+      const c = school.classes.find(x => x.id === k.classId), quiet = k.lastPlayed === '2주 전' ? 15 : 0, first = k.lastPlayed === '오늘' ? 0 : k.lastPlayed === '어제' ? 1 : 3;
+      const progs = Object.keys(c.months).filter(p => c.months[p]);
+      for (let off = 27; off >= Math.max(first, quiet); off--) {
+        if (!weekday(off) || (off && rn(k.id + 'k' + off, 0, 9) < 4)) continue;
+        const p = progs[rn(k.id + 'kp' + off, 0, progs.length - 1)];
+        if (!off) out.push({ d: dayStr(0), t: hm(10, rn(k.id + 'kl', 0, 2) * 10), who: k.id, kind: 'login', cls: c.id });
+        out.push({ d: dayStr(off), t: hm(off ? rn(k.id + 'kh' + off, 9, 14) : 10, rn(k.id + 'km' + off, 0, 5) * 10), who: k.id, kind: 'play', cls: c.id, prog: p, mins: rn(k.id + 'kx' + off, 5, 20) });
+      }
+    });
+    return out.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
+  }
+
+  const SEED_NOTICES = [{ id: 'n-seed1', at: '2027-03-12 10:00', title: '교실 태블릿 점검 안내', body: '3월 19일(금) 저녁 8시~9시에 서비스 점검이 있어요. 이 시간에는 교실 태블릿과 수업 자료가 잠시 열리지 않아요.' }];
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.version === 11) return d; } catch (e) {}
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && (d.version === 11 || d.version === 12)) {   // keep what was changed before; add the school records
+        d.version = 13; d.school.licence.state = d.school.licence.state || 'on';
+        d.activity = [...(d.activity || []).filter(a => a.live), ...schoolHistory(d.school)].sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
+        d.schoolNotices = d.schoolNotices && d.schoolNotices.length ? d.schoolNotices : SEED_NOTICES.slice(); save(d);
+      }
+      if (d && d.version === 13) return d;
+    } catch (e) {}
     const d = seed(); save(d); return d;
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   let db = load();
+  // Two tabs (platform + 관리자 site) share one browser storage: when the other tab saves, pick it up and tell the page.
+  window.addEventListener('storage', e => { if (e.key === KEY) { db = load(); window.dispatchEvent(new Event('gpdemo:change')); } });
   let session = null;
   try { session = JSON.parse(sessionStorage.getItem(SESSION)); } catch (e) {}
   const setSession = s => { session = s; try { s ? sessionStorage.setItem(SESSION, JSON.stringify(s)) : sessionStorage.removeItem(SESSION); } catch (e) {} };
@@ -145,7 +200,7 @@
     reset() { db = seed(); save(db); setSession(null); },
 
     // Accounts. Every social button logs into the same dummy parent; the real site sends the parent to Kakao/Naver/Google.
-    async login(role, via) { await wait(500); setSession({ role, via: via || 'demo' }); return session; },
+    async login(role, via) { await wait(500); setSession({ role, via: via || 'demo' }); if (role === 'teacher') this.track({ who: 't1', kind: 'login', cls: 'c1' }); return session; },
     async logout() { await wait(150); setSession(null); },
 
     // Parent
@@ -205,7 +260,7 @@
     async staffOverview() {
       await wait(300);
       const s = db.school, fams = Object.values(db.families);
-      const mine = { id: s.id, name: s.name, admin: s.admin, products: s.licence.products, seats: s.licence.seats, used: s.licence.used, status: '이용 중', paid: '입금 완료', to: s.licence.to };
+      const mine = { id: s.id, name: s.name, admin: s.admin, products: s.licence.products, seats: s.licence.seats, used: s.licence.used, status: s.licence.state === 'paused' ? '이용 멈춤' : '이용 중', paid: '입금 완료', to: s.licence.to };
       return JSON.parse(JSON.stringify({ schools: [mine, ...db.otherSchools], families: fams, log: db.accessLog }));
     },
     async staffOpen(what, why) {
@@ -214,6 +269,19 @@
       save(db);
     },
     raw() { return JSON.parse(JSON.stringify(db)); },
+
+    // Activity from school teachers and classroom tablets (saved at once, so a link that opens a new tab still counts).
+    track(ev) {
+      const d = new Date();
+      db.activity.unshift({ d: today(), t: hm(d.getHours(), d.getMinutes()), live: true, ...ev }); save(db);
+    },
+    activity() { return JSON.parse(JSON.stringify(db.activity)); },
+    daysAgo(d) { return Math.round((new Date(today() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5); },
+    // GP staff switch a school's licence on or off; the principal, teachers and tablets see it straight away.
+    async setLicenceState(state) { await wait(300); db.school.licence.state = state; save(db); },
+    // Notices GP staff send to this school (관리자 → 알림톡). Shown as a banner to the principal and teachers.
+    addSchoolNotice(n) { const d = new Date(); db.schoolNotices.unshift({ id: 'n' + Date.now(), at: today() + ' ' + hm(d.getHours(), d.getMinutes()), ...n }); save(db); },
+    schoolNotices() { return JSON.parse(JSON.stringify(db.schoolNotices)); },
 
     // 교육센터 inquiries. Real version: a table in Supabase; the parent and the teacher get a 알림톡 or email.
     counselorFor(sido, gu) { const c = db.counselors.find(x => x.areas.includes(sido + ' ' + gu)); return c ? { id: c.id, name: c.name } : null; },
