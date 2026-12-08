@@ -1953,10 +1953,10 @@ html[lang="en"] .bp-lead { max-width: 36em; }
 .myplan .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 700px) { .myplan .grid3 { grid-template-columns: minmax(0, 1fr); } }
 /* 24 Nov (user): the GPFIS cards on the parent page show the new kids' site worlds (airship, Gemstone kingdom, space) */
-.myplan .art.pbl { background: url(assets/gpfis-cards/start-pbl.webp) center / cover; }
-.myplan .art.phonics { background: url(assets/gpfis-cards/lets-go-readers.webp) center / cover; }
-.myplan .art.phonics span { display: none; }
-.myplan .art.math { background: url(assets/gpfis-cards/fresh-math.webp) center / cover; }
+.myplan .art.pbl, .kidtiles .art.pbl { background: url(assets/gpfis-cards/start-pbl.webp) center / cover; }
+.myplan .art.phonics, .kidtiles .art.phonics { background: url(assets/gpfis-cards/lets-go-readers.webp) center / cover; }
+.myplan .art.phonics span, .kidtiles .art.phonics span { display: none; }
+.myplan .art.math, .kidtiles .art.math { background: url(assets/gpfis-cards/fresh-math.webp) center / cover; }
 
 /* 24 Nov (user): the speaking mode (Speech / Speaking / Discussion) stands out as a coloured label */
 .bprog-text .lead > b:first-child { display: inline-block; padding: 4px 14px 5px; margin-right: 4px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 1.08em; letter-spacing: .02em; vertical-align: 1px; }
@@ -2072,3 +2072,112 @@ html[lang="en"] .bp-lead { max-width: 36em; }
 .kb-again { font: 600 18px 'Fredoka', var(--round); padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
 .kb-rp .kb-row .kb-msg { flex: 1; }
 .kb-slot { font-family: inherit; background: transparent; cursor: pointer; } .kb-slot:not(.in) { cursor: default; } .kb-slot.in { font: 700 28px "Fredoka", var(--round); }
+
+/* ---------- GP FRIENDS (8 Dec 2026) ---------- */
+.gpf-frame { width: 100%; border: 0; border-radius: 22px; background: transparent; display: block; }
+.gpf-in { display: grid; gap: 10px; padding-block: 24px 48px; }
+.gpf-in h1 { font-size: 26px; margin: 0; }
+.gpf-in .sub { margin: 0 0 6px; color: var(--muted); }
+.gpf-page { display: grid; gap: 26px; padding-block: 28px 56px; }
+.gpf-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; background: var(--paper); border-radius: 28px; padding: 34px 38px; }
+.gpf-hero h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.15; margin: 8px 0 12px; }
+.gpf-hero p { font-size: 16px; max-width: 520px; }
+.gpf-pics { display: flex; justify-content: center; align-items: flex-end; gap: 0; }
+.gpf-pics img { width: 90%; max-width: 440px; height: auto; filter: drop-shadow(0 8px 0 rgba(21, 30, 75, .1)); }
+.gpf-pics img + img { margin-left: -6%; }
+.gpf-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.gpf-step { background: var(--paper); border-radius: 22px; padding: 18px 20px; }
+.gpf-step b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--hl-y); font-size: 16px; }
+.gpf-step h3 { margin: 10px 0 4px; font-size: 17px; }
+.gpf-step p { margin: 0; color: var(--muted); font-size: 14px; }
+.gpf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gpf-two table { width: 100%; }
+.gpf-safe { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.gpf-strip { position: relative; background: var(--hl-b); color: var(--ink); padding-left: clamp(190px, 21vw, 280px); }
+.gpf-strip .eyebrow, .gpf-strip .dim { color: var(--ink); }
+.gpf-strip .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.gpf-strip-pics { position: absolute; left: 14px; bottom: 0; display: flex; align-items: flex-end; }
+.gpf-strip-pics img { width: clamp(170px, 19vw, 250px); height: auto; }
+.gpf-strip-pics img + img { margin-left: -14px; }
+@media (max-width: 760px) {
+  .gpf-hero, .gpf-two { grid-template-columns: 1fr; padding: 24px; }
+  .gpf-steps { grid-template-columns: 1fr 1fr; }
+  .gpf-strip { padding-left: 26px; padding-top: 130px; margin-top: 30px; }
+  .gpf-strip-pics { left: 50%; transform: translateX(-50%); bottom: auto; top: -24px; }
+}
+
+/* ---------- 관리자 site (admin.html, 8 Dec 2026) ---------- */
+.adm-tag { font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 700; background: var(--hl-y); color: var(--ink); border-radius: 999px; padding: 3px 10px; margin-left: 10px; vertical-align: middle; letter-spacing: 0; }
+.adm-login { margin-top: 56px; }
+.adm-lock { justify-self: start; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+.adm-form { display: grid; gap: 12px; margin-top: 6px; }
+.adm-form label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+.adm-form input { border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; font-size: 15px; background: #fff; color: var(--ink); }
+.adm-code { letter-spacing: .5em; font-size: 22px !important; text-align: center; }
+.adm-notes { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+
+/* ---------- one 관리자 menu + 이용 기록 (8 Dec 2026) ---------- */
+.adm-side .side-h { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: var(--muted); padding: 14px 12px 4px; text-transform: uppercase; }
+.adm-side .side-h:first-of-type { padding-top: 2px; }
+.adm-side a .badge { margin-left: auto; }
+.panel.stat.alert { border-color: #f3b5a5; background: #fff4ef; }
+.ubars { display: flex; gap: 18px; align-items: flex-end; height: 170px; padding: 8px 4px 0; }
+.uweek { flex: 1; display: grid; gap: 6px; height: 100%; grid-template-rows: 1fr auto; text-align: center; font-size: 12px; color: var(--muted); }
+.ucol { display: flex; gap: 4px; align-items: flex-end; justify-content: center; }
+.ucol i { width: 14px; border-radius: 5px 5px 0 0; display: block; }
+.ulegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.ulegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.u-pbl { background: var(--c-pbl); } .u-phonics { background: var(--c-lgr); } .u-math { background: var(--c-fm); } .u-library { background: var(--c-gb); }
+.utab td:first-child, .utab td:nth-child(2), .utab .badge, .utab td:nth-child(6) { white-space: nowrap; }
+/* 알림톡 page */
+.at-form textarea, .at-form select { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); }
+.at-prev { border-radius: 14px; overflow: hidden; border: 1px solid #f1dc5a; max-width: 340px; }
+.at-head { background: #fee500; font-weight: 700; font-size: 13px; padding: 7px 12px; }
+.at-body { background: #fff; padding: 10px 12px; font-size: 13.5px; white-space: pre-wrap; }
+.at-tpl summary { cursor: pointer; list-style: none; }
+.at-tpl summary::-webkit-details-marker { display: none; }
+.badge.bad { background: #fde4e0; color: #b3261e; }
+.at-log { width: 100%; font-size: 13px; table-layout: fixed; }
+.at-log th:nth-child(1) { width: 82px; } .at-log th:nth-child(4) { width: 92px; }
+.at-log td { vertical-align: top; overflow-wrap: anywhere; }
+.at-log .badge { white-space: normal; line-height: 1.3; }
+.login-group { margin: 18px 0 6px; }
+.login-group h2 { font-size: 16px; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.login-group h2 small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+/* 이용 기록 details (8 Dec 2026) */
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 900px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+.back-link { display: inline-block; color: var(--muted); text-decoration: none; margin-bottom: 6px; }
+.back-link:hover { color: var(--ink); }
+.ulink { color: inherit; text-decoration: none; }
+.ulink:hover { text-decoration: underline; }
+.ulegend a { color: inherit; text-decoration: none; }
+.ulegend a:hover { color: var(--ink); }
+.uprogs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0; }
+@media (max-width: 900px) { .uprogs { grid-template-columns: repeat(2, 1fr); } }
+.uprog { display: grid; gap: 4px; text-decoration: none; color: inherit; margin: 0; }
+.uprog:hover { border-color: var(--brand); }
+.uprog b { font-size: 24px; }
+.uprog small { color: var(--muted); }
+.uprog em { font-style: normal; font-size: 12.5px; color: var(--brand); }
+.ubars.small { height: 120px; gap: 8px; }
+.ufin { display: inline-block; width: 54px; height: 7px; border-radius: 4px; background: var(--bg); margin-right: 6px; vertical-align: 1px; overflow: hidden; }
+.ufin.wide { width: 100%; }
+.ufin i { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
+.usplit { display: inline-block; width: 60px; height: 7px; border-radius: 4px; background: #d9c7a3; margin-right: 6px; vertical-align: 1px; overflow: hidden; }
+.usplit i { display: block; height: 100%; background: var(--brand); }
+.ufun { display: grid; grid-template-columns: 56px 1fr 40px; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; }
+.ufun b { height: 14px; background: var(--bg); border-radius: 7px; overflow: hidden; }
+.ufun b i { display: block; height: 100%; background: var(--brand); border-radius: 7px; }
+.ufun em { font-style: normal; text-align: right; }
+.ucal { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.ucal i { aspect-ratio: 1; border-radius: 4px; background: var(--bg); }
+.ucal i.l1 { background: #f6dcc4; } .ucal i.l2 { background: #eeb88a; } .ucal i.l3 { background: #e38c4c; } .ucal i.l4 { background: #c96422; }
+.ucal-key { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.kidzone { position: relative; }
+.kid-exit { position: absolute; top: 14px; left: 16px; z-index: 2; font-size: 13.5px; font-weight: 600; color: var(--ink); background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; text-decoration: none; }
+.kid-exit:hover { background: #fff; }
+/* 관리자 menu scrolls on its own (8 Dec 2026) */
+@media (min-width: 761px) {
+  .adm-side { position: sticky; top: 12px; max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; }
+}

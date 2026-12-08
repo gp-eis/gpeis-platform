@@ -37,7 +37,7 @@
     return String(s).replace('신용카드', 'Card').replace(' 첫 달', ' first month').replace(/ 3월$/, ' March');
   };
   function paintBar() {
-    document.getElementById('sampleNote').innerHTML = L('<b>샘플 화면</b> · 실제 계정·결제 없음', '<b>Sample only</b> · no real accounts or payments');
+    document.getElementById('sampleNote').innerHTML = window.GP_ADMIN ? L('<b>관리자 사이트 샘플</b> · 고객 사이트와 따로인 주소 (예: admin.gpeis.co.kr)', '<b>Admin site sample</b> · a separate address from the customer site (e.g. admin.gpeis.co.kr)') : L('<b>샘플 화면</b> · 실제 계정·결제 없음', '<b>Sample only</b> · no real accounts or payments');
     document.getElementById('resetDemo').textContent = L('처음 상태로', 'Reset demo');
     document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
     document.documentElement.lang = lang;
@@ -56,26 +56,26 @@
   function closeModal() { $modal.hidden = true; $modal.innerHTML = ''; }
   $modal.addEventListener('click', e => { if (e.target === $modal) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$modal.hidden) closeModal(); });
-  document.getElementById('resetDemo').onclick = () => { API.reset(); parentOk = false; shown.clear(); try { sessionStorage.removeItem('gpdemo.parentOk'); localStorage.removeItem('gpdemo.tabletClass'); } catch (e) {} Object.assign(kidState, { code: '', cls: null, kid: null, tries: [] }); toast(L('샘플을 처음 상태로 되돌렸어요', 'The sample is back to the start')); location.hash = '#/'; render(); };
+  document.getElementById('resetDemo').onclick = () => { API.reset(); parentOk = false; shown.clear(); try { sessionStorage.removeItem('gpdemo.parentOk'); localStorage.removeItem('gpdemo.tabletClass'); localStorage.removeItem('gpf-demo-v2'); localStorage.removeItem('gpdemo.alimtalkSent'); } catch (e) {} Object.assign(kidState, { code: '', cls: null, kid: null, tries: [] }); toast(L('샘플을 처음 상태로 되돌렸어요', 'The sample is back to the start')); location.hash = '#/'; render(); };
 
   const topbar = (right) => `
     <header class="top"><div class="wrap">
-      <a class="logo" href="#/">${LOGO_DOTS}GPEIS</a>
+      <a class="logo" href="#/">${LOGO_DOTS}GPEIS${window.GP_ADMIN ? `<small class="adm-tag">${L('관리자', 'Admin')}</small>` : ''}</a>
       <nav>${right}</nav>
     </div></header>`;
-  const ROLE_HOME = { parent: '#/family', teacher: '#/teacher', admin: '#/admin', staff: '#/staff', counselor: '#/counselor' };
+  const ROLE_HOME = { parent: '#/family', teacher: '#/teacher', gpfteacher: '#/visit-teacher', admin: '#/admin', staff: '#/staff', counselor: '#/counselor' };
   const authNav = () => {
     const s = API.session();
     const here = (location.hash.slice(2).split(/[/?]/)[0]) || '';
     const tab = (to, ko, en) => `<a class="tab ${here === to ? 'on' : ''}" href="#/${to}">${L(ko, en)}</a>`;
-    const tabs = `<div class="tabs">${tab('about', 'GPEIS 소개', 'About')}${tab('programs', '프로그램', 'Programs')}${tab('books', '책', 'Books')}${tab('activities', '활동', 'Activities')}</div>`;
+    const tabs = `<div class="tabs">${tab('about', 'GPEIS 소개', 'About')}${tab('programs', '프로그램', 'Programs')}${tab('books', '책', 'Books')}${tab('activities', '활동', 'Activities')}${tab('friends', 'GP FRIENDS', 'GP FRIENDS')}</div>`;
     const ask = `<a class="btn util ask" href="#/consult"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>${L('GP INSIGHT 상담', 'Ask a mentor')}</a>`;
-    if (!s) return tabs + `<div class="utils">${ask}<a class="util-link" href="#/school-login">${L('기관 로그인', 'School log-in')}</a><a class="btn primary" href="#/login">${L('로그인 / 가입', 'Log in / Sign up')}</a></div>`;
-    const name = { parent: L('우리 가족', 'My family'), teacher: L('선생님 화면', 'Teacher'), admin: L('기관 관리', 'School admin'), staff: L('GP 운영', 'GP staff'), counselor: L('상담 선생님', 'Counsellor') }[s.role];
+    if (!s) return tabs + `<div class="utils">${ask}<a class="util-link" href="#/school-login">${L('기관·선생님 로그인', 'School & teacher log-in')}</a><a class="btn primary" href="#/login">${L('로그인 / 가입', 'Log in / Sign up')}</a></div>`;
+    const name = { parent: L('우리 가족', 'My family'), teacher: L('선생님 화면', 'Teacher'), admin: L('기관 관리', 'School admin'), staff: L('관리자', 'Admin'), gpfteacher: L('GP FRIENDS 선생님', 'GP FRIENDS teacher'), counselor: L('상담 선생님', 'Counsellor') }[s.role];
     return (s.role === 'parent' ? tabs : '') + `<div class="utils">${s.role === 'parent' ? ask : ''}<a class="btn" href="${ROLE_HOME[s.role]}">${name}</a><button class="util-link" data-logout>${L('로그아웃', 'Log out')}</button></div>`;
   };
   function bindCommon() {
-    $app.querySelectorAll('[data-logout]').forEach(b => b.onclick = async () => { await API.logout(); parentOk = false; try { sessionStorage.removeItem('gpdemo.parentOk'); } catch (e) {} location.hash = '#/'; });
+    $app.querySelectorAll('[data-logout]').forEach(b => b.onclick = async () => { await API.logout(); parentOk = false; try { sessionStorage.removeItem('gpdemo.parentOk'); } catch (e) {} location.hash = '#/'; if (window.GP_ADMIN) render(); });
   }
   /* The turning GPEIS sticker used as a divider: it sits in the middle and gives the next band room to breathe */
   const divider = () => `<div class="divider" aria-hidden="true"><i></i>${badge()}<i></i></div>`;
@@ -344,11 +344,61 @@
     bindCommon();
   }
 
+  /* ---------- GP FRIENDS (added 8 Dec 2026): neighbourhood small-group classes with home visits.
+     Its screens are the GP FRIENDS mock in friends/ (a copy of platform/gp-friends/demo), shown inside the parent, teacher
+     and GP staff areas with the same login. ?embed=1 hides its own sample bar and log-ins. Korean only inside. ---------- */
+  const gpfFrame = (as, hash, extra = '', h = 820) => `<iframe class="gpf-frame" style="height:${h}px" title="GP FRIENDS" src="friends/index.html?embed=1&as=${as}${extra}#${hash}"></iframe>`;
+  const gpfParentExtra = fam => fam ? `&name=${encodeURIComponent(fam.name)}&kid=${encodeURIComponent(fam.children[0].name)}` : '';
+  const GPF_PRICE = [[1, 100000], [2, 140000], [3, 180000], [4, 200000]];
+  async function friendsPage(sub) {
+    const s = API.session();
+    const isParent = s && s.role === 'parent';
+    if (sub === 'apply') {
+      $app.innerHTML = topbar(authNav()) + `<main class="wrap gpf-in"><a class="dim" href="#/friends">← GP FRIENDS</a>
+        <h1>${L('GP FRIENDS 선생님 지원', 'Teach with GP FRIENDS')}</h1><p class="sub">${L('과목과 나이만 고르면 돼요. 어떤 GP 프로그램을 맡을지는 면접·교육 후 GP가 정해요.', 'Choose subjects and ages. GP decides which GP programme you teach after the interview and training.')}</p>
+        ${gpfFrame('teacher', '/t/apply', '', 860)}</main>${foot()}`;
+      bindCommon(); return;
+    }
+    if (sub === 'find') {
+      if (!isParent) { toast(L('GPEIS 계정으로 로그인하면 우리 동네 수업을 볼 수 있어요', 'Log in with your GPEIS account to see classes near you')); location.hash = '#/login'; return; }
+      const fam = await API.family();
+      $app.innerHTML = topbar(authNav()) + `<main class="wrap gpf-in"><a class="dim" href="#/friends">← GP FRIENDS</a>
+        <h1>${L('우리 동네 수업 찾기', 'Find a class near you')}</h1><p class="sub">${L(`${esc(fam.name)}님 GPEIS 계정으로 들어왔어요. 따로 가입하지 않아요.`, `You're in with ${esc(fam.name)}'s GPEIS account. No second sign-up.`)}</p>
+        ${gpfFrame('parent', '/p', gpfParentExtra(fam))}</main>${foot()}`;
+      bindCommon(); return;
+    }
+    $app.innerHTML = topbar(authNav()) + `
+    <main class="wrap gpf-page">
+      <section class="gpf-hero">
+        <div><span class="eyebrow">GP FRIENDS · ${L('송파구부터 시작', 'Starting in Songpa-gu')}</span>
+          <h1>${L('<mark class="hl-y">우리 동네</mark> 친구와<br>함께 배워요', 'Learn with<br>friends <mark class="hl-y">next door</mark>')}</h1>
+          <p>${L('같은 동네, 비슷한 나이의 아이 1~4명이 검증된 GP 선생님과 소그룹으로 만나요. 선생님이 친구 집으로 찾아가요.', 'One to four children of a similar age from the same neighbourhood meet a checked GP teacher. The teacher comes to a friend\'s home.')}</p>
+          <div class="form-row"><a class="btn primary big" href="#/friends/find">${L('우리 동네 수업 찾기', 'Find a class near you')}</a><a class="btn big" href="#/friends/apply">${L('선생님 지원', 'Teach with us')}</a></div>
+          ${isParent ? '' : `<p class="dim" style="font-size:13px;margin-top:10px">${L('GPEIS 계정 하나로 프로그램 구독과 GP FRIENDS를 함께 써요.', 'One GPEIS account for programme subscriptions and GP FRIENDS.')}</p>`}
+        </div>
+        <div class="gpf-pics"><img src="assets/friends/pose1.webp" alt=""></div>
+      </section>
+      <section class="gpf-steps">${[[L('동네 고르기', 'Pick your area'), L('정확한 주소 대신 동네만 골라요', 'Only your neighbourhood, never a full address')], [L('수업 신청', 'Sign up'), L('모집 중인 반에 신청하거나, 원하는 수업을 희망 등록해요', 'Join an open class, or tell us the class you want')], [L('인원이 모이면 확정', 'Confirmed when it fills'), L('GP가 정한 최소 인원이 모이면 알림톡으로 알려드려요', 'When GP\'s minimum is reached, a KakaoTalk notice tells you')], [L('선생님 방문', 'The teacher visits'), L('주 1회 1시간, 출발하면 알림이 와요', 'Once a week for an hour, with an "on the way" notice')]].map(([t, d], i) => `<div class="gpf-step"><b>${i + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join('')}</section>
+      <section class="gpf-two">
+        <div class="panel"><h2>${L('함께할수록 내려가는 수업료', 'The more friends, the lower the fee')}</h2>
+          <table><tr><th>${L('인원', 'Group')}</th><th class="num">${L('반 전체 · 1시간', 'Whole group · 1 hour')}</th><th class="num">${L('아이당', 'Per child')}</th></tr>
+          ${GPF_PRICE.map(([n, p]) => `<tr><td>1 : ${n}</td><td class="num">${won(p)}</td><td class="num"><b>${won(p / n)}</b></td></tr>`).join('')}</table>
+          <p class="note">${L('교재는 아이당 월 ₩35,000 별도 · 첫 달은 계좌 이체, 카드 결제는 나중에 (샘플 금액)', 'Books ₩35,000 per child per month · bank transfer at first, card later (sample prices)')}</p></div>
+        <div class="panel"><h2>${L('안심할 수 있게', 'Safe by design')}</h2>
+          <ul class="gpf-safe"><li>${L('선생님은 서류 확인, 면접·시범 수업, 성범죄·아동학대 경력 조회를 거쳐 GP가 승인해요', 'Every teacher is approved by GP after a document check, an interview and sample lesson, and a criminal-record check')}</li>
+          <li>${L('학부모끼리, 선생님과 학부모 사이에 전화번호가 보이지 않아요', 'No phone numbers are shown between parents or to teachers')}</li>
+          <li>${L('반 채팅에는 GP가 항상 함께 있고, 모두 저장돼요', 'GP is in every class chat, and everything is saved')}</li>
+          <li>${L('수업 장소 주소는 수업 날에만 담당 선생님에게 보여요', 'The lesson address is shown only to the teacher, only on lesson day')}</li></ul></div>
+      </section>
+    </main>${foot()}`;
+    bindCommon();
+  }
+
   const foot = () => `<footer class="foot"><div class="wrap">
       <div class="foot-main">
         <div><a class="logo" href="#/">${LOGO_DOTS}GPEIS</a>
           <p>Listen More, Understand More, Speak Naturally.</p></div>
-        <nav aria-label="${L('바닥 메뉴', 'Footer')}"><a href="#/about">${L('GPEIS 소개', 'About GPEIS')}</a><a href="#/books">${L('책', 'Books')}</a><a href="#/activities">${L('활동', 'Activities')}</a><a href="#/consult">${L('GP INSIGHT 상담', 'Ask GP INSIGHT')}</a><a href="#/school-login">${L('기관 로그인', 'School log-in')}</a><a href="#/app">${L('홈 화면에 추가하기', 'Add to home screen')}</a></nav>
+        <nav aria-label="${L('바닥 메뉴', 'Footer')}"><a href="#/about">${L('GPEIS 소개', 'About GPEIS')}</a><a href="#/books">${L('책', 'Books')}</a><a href="#/activities">${L('활동', 'Activities')}</a><a href="#/friends">GP FRIENDS</a><a href="#/consult">${L('GP INSIGHT 상담', 'Ask GP INSIGHT')}</a><a href="#/school-login">${L('기관·선생님 로그인', 'School & teacher log-in')}</a><a href="#/app">${L('홈 화면에 추가하기', 'Add to home screen')}</a></nav>
       </div>
       <p class="foot-legal">${L('상호 (예시) · 대표 OOO · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-서울-0000호 · 주소 · 고객센터 · 이용약관 · 개인정보 처리방침 · 환불 정책. 결제 회사가 사이트를 심사할 때 이 정보가 모두 보여야 해요. (샘플)',
         'Company name (example) · CEO OOO · Business no. 000-00-00000 · Online sales reg. no. 0000-Seoul-0000 · Address · Customer service · Terms · Privacy notice · Refund policy. The payment company checks that all of this is visible before it approves the site. (sample)')}</p>
@@ -570,6 +620,11 @@
         `<div class="g-actions"><button class="btn primary" id="gpfisBuy">${L('구독하기', 'Subscribe')}</button><a class="btn" href="${GPFIS_HOME}" target="_blank" rel="noopener">${L('맛보기', 'Sample')}</a></div>`)}
       ${group('GPGB', L('독서 프로그램', 'Reading programme'), [buyCard(prod('library'))])}
       ${group('GPPIS', L('글로벌 미래역량 프로그램', 'Global future-skills programmes'), [soonCard('Math Lab', '매스 랩'), soonCard('Logic Essay', '로직 에세이')])}
+      <div class="strip gpf-strip">
+        <div class="gpf-strip-pics"><img src="assets/friends/pose2.webp" alt=""></div>
+        <div><span class="eyebrow">GP FRIENDS</span><br><b>${L('우리 동네 친구와 함께 배워요', 'Learn with friends next door')}</b> <span class="dim">${L('1~4명 소그룹 · 검증된 GP 선생님이 집으로 찾아가요 · 송파구부터', '1-4 children · a checked GP teacher visits · starting in Songpa-gu')}</span></div>
+        <a class="btn primary" href="#/friends" style="margin-left:auto">${L('우리 동네 수업 찾기', 'Find a class near you')}</a>
+      </div>
       ${divider()}
       ${''/* The family bundle and group-purchase strip was taken out on 11 Nov 2026: pricing bundles and the school route are not planned yet. The checkout still understands "bundle". */}
       <div class="strip consult-strip">
@@ -618,15 +673,23 @@
   function schoolLogin() {
     $app.innerHTML = topbar(`<a class="btn ghost" href="#/">← ${L('처음으로', 'Home')}</a>`) + `
     <main class="wrap"><div class="auth">
-      <h1>${L('기관 로그인', 'School log-in')}</h1>
-      <p>${L('원장님·선생님 계정은 GP가 기관과 계약한 뒤 만들어 드려요.', 'Principal and teacher accounts are made after the school signs with GP.')}</p>
+      <h1>${L('기관·선생님 로그인', 'School & teacher log-in')}</h1>
+      <p>${L('선생님 종류에 따라 들어가는 곳이 달라요.', 'Where you log in depends on which kind of teacher you are.')}</p>
+      <div class="login-group"><h2>${L('기관', 'Schools')} <small>${L('계약한 유치원·학원의 원장님과 선생님 · 계정은 원장님이 초대', 'principals and teachers of partner schools · the principal sends the invitation')}</small></h2>
       <div class="demo-pick">
         <button data-role="admin"><b>${L('원장님으로 보기 (예시)', 'View as principal (example)')}</b><span>${L('해바라기 영어유치원 · 반, 선생님, 원생, 시간표, 이용권', '해바라기 영어유치원 · classes, teachers, children, timetable, licence')}</span></button>
-        <button data-role="teacher"><b>${L('선생님으로 보기 (예시)', 'View as teacher (example)')}</b><span>${L('이선생님 · 해바라기반 12명의 진도', '이선생님 · progress of 12 children in 해바라기반')}</span></button>
+        <button data-role="teacher"><b>${L('유치원 선생님으로 보기 (예시)', 'View as school teacher (example)')}</b><span>${L('이선생님 · 해바라기반 12명의 진도', '이선생님 · progress of 12 children in 해바라기반')}</span></button>
         <a class="btn" href="#/kid" style="justify-content:center">${L('아이 입장 화면 보기 (교실 태블릿)', 'Child log-in screen (classroom tablet)')}</a>
+      </div></div>
+      <div class="login-group"><h2>GP FRIENDS <small>${L('GP가 면접·확인 후 승인한 방문 수업 선생님 (프리랜서)', 'freelance home-visit teachers approved by GP after checks')}</small></h2>
+      <div class="demo-pick">
+        <button data-role="gpfteacher"><b>${L('GP FRIENDS 방문 선생님으로 보기 (예시)', 'View as GP FRIENDS teacher (example)')}</b><span>${L('Emily 선생님 · 오늘 수업, 출발, 출석, 시간표, 반 채팅, 정산', 'Emily · today, on the way, attendance, timetable, class chat, pay')}</span></button>
+        <a class="btn" href="#/friends/apply" style="justify-content:center">${L('GP FRIENDS 선생님 지원하기', 'Apply to teach with GP FRIENDS')}</a>
+      </div></div>
+      <div class="login-group"><h2>GP INSIGHT <small>${L('지역 상담 선생님', 'regional counsellors')}</small></h2>
+      <div class="demo-pick">
         <button data-role="counselor"><b>${L('상담 선생님으로 보기 (예시)', 'View as counsellor (example)')}</b><span>${L('윤선생님 · 서울 강남·서초·송파·강동 GP INSIGHT 문의에 답변', '윤선생님 · answers inquiries for 강남, 서초, 송파 and 강동 in Seoul')}</span></button>
-        <button data-role="staff"><b>${L('GP 운영자로 보기 (예시)', 'View as GP staff (example)')}</b><span>${L('모든 기관·가정 회원·결제·열람 기록·데이터. 실제로는 GP 전용 주소와 2단계 로그인', 'All schools, families, payments, access log, data. Real version: a GP-only address and two-step login')}</span></button>
-      </div>
+      </div></div>
       <p class="note">${L('단체 구매 문의: 견적서 → 세금계산서 → 계좌이체. 2~4주 무료 체험반 가능 (예시).', 'Group purchase: quote → tax invoice → bank transfer. A 2-4 week free trial class is possible (example).')}</p>
     </div></main>`;
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = async () => { b.disabled = true; await API.login(b.dataset.role); location.hash = ROLE_HOME[b.dataset.role]; });
@@ -694,6 +757,11 @@
         <div style="flex:1;min-width:220px"><b>${L('부모님 화면', 'Parent area')}</b><br><span class="dim">${L('구독 관리, 결제 내역, 학습 리포트, 쿠폰, 가족 프로필, 개인정보 동의', 'Subscriptions, payments, learning reports, coupons, family profiles, privacy consent')}</span></div>
         <a class="btn" href="#/family/subs">${L('부모님 화면 열기', 'Open the parent area')} →</a>
       </div>
+      <div class="panel gpf-panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <img src="assets/friends/pose2.webp" alt="" style="height:64px">
+        <div style="flex:1;min-width:220px"><b>GP FRIENDS</b><br><span class="dim">${L('우리 동네 소그룹 수업 · 내 신청, 다음 수업, 반 채팅', 'Neighbourhood small groups · my sign-ups, next lesson, class chat')}</span></div>
+        <a class="btn" href="#/friends/find">${L('수업 찾기', 'Find a class')}</a><a class="btn primary" href="#/family/friends">${L('내 GP FRIENDS 수업', 'My GP FRIENDS classes')} →</a>
+      </div>
     </main>`;
     bindCommon();
     $app.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { activeKid = b.dataset.kid; family(); });
@@ -715,7 +783,7 @@
   async function parentArea(tab) {
     if (!parentOk) { $app.innerHTML = topbar(authNav()) + `<div class="loading">${L('부모님 확인이 필요해요', 'A grown-up check is needed')}</div>`; bindCommon(); parentCheck(() => parentArea(tab)); return; }
     const fam = await API.family();
-    const TABS = [['subs', L('구독 관리', 'Subscriptions')], ['billing', L('결제 내역', 'Payments')], ['reports', L('학습 리포트', 'Learning reports')], ['coupons', L('쿠폰', 'Coupons')], ['profiles', L('가족 프로필', 'Family profiles')], ['consults', L('상담 문의', 'My questions')], ['privacy', L('개인정보·동의', 'Privacy and consent')]];
+    const TABS = [['subs', L('구독 관리', 'Subscriptions')], ['billing', L('결제 내역', 'Payments')], ['reports', L('학습 리포트', 'Learning reports')], ['coupons', L('쿠폰', 'Coupons')], ['profiles', L('가족 프로필', 'Family profiles')], ['consults', L('상담 문의', 'My questions')], ['friends', L('GP FRIENDS 수업', 'GP FRIENDS classes')], ['privacy', L('개인정보·동의', 'Privacy and consent')]];
     const open = fam.coupons.filter(c => !c.used).length;
     const side = `<aside class="side"><div class="who"><b>${esc(fam.name)} ${L('님', '')}</b>${fam.login === 'kakao' ? L('카카오', 'Kakao') : fam.login} ${L('계정', 'account')} · ${esc(fam.email)}</div>
       ${TABS.map(([k, n]) => `<a href="#/family/${k}" class="${k === tab ? 'on' : ''}">${n}${k === 'coupons' && open ? ` <span class="badge warn">${open}</span>` : ''}</a>`).join('')}
@@ -756,6 +824,9 @@
       body = `<h1>${L('상담 문의', 'My questions')}</h1><p class="sub">${L('GP INSIGHT에 남긴 문의와 답변이에요.', 'Questions you left for GP INSIGHT, and the answers.')}</p>
       ${mine.map(q => inquiryCard(q, true)).join('') || `<p class="dim">${L('아직 남긴 문의가 없어요.', 'No questions yet.')}</p>`}
       <a class="btn primary" href="#/consult" style="justify-self:start">${L('새 상담 문의', 'Ask a new question')}</a>`;
+    } else if (tab === 'friends') {
+      body = `<h1>${L('GP FRIENDS 수업', 'GP FRIENDS classes')}</h1><p class="sub">${L('신청 상태, 다음 수업, 반 채팅이에요. 같은 GPEIS 계정이라 따로 로그인하지 않아요.', 'Sign-up status, next lesson and class chat. Same GPEIS account, no second log-in.')}</p>
+      ${gpfFrame('parent', '/p/mine', gpfParentExtra(fam))}`;
     } else if (tab === 'privacy') {
       body = `<h1>${L('개인정보·동의', 'Privacy and consent')}</h1><p class="sub">${L('만 14세 미만 아이의 정보는 부모님 동의가 있어야 저장해요.', 'Information about children under 14 is stored only with a parent\'s consent.')}</p>
       <div class="panel"><table>
@@ -834,7 +905,15 @@
   }
   const progCell = (st, p) => `<td><div class="prog"><span class="bar ${art(p.id)}"><i style="width:${Math.round(st.progress[p.id] / p.total * 100)}%"></i></span>${st.progress[p.id]}/${p.total}</div></td>`;
 
+  function visitTeacher() {
+    $app.innerHTML = topbar(authNav()) + `<main class="wrap gpf-in"><h1>GP FRIENDS <span class="dim" style="font-size:16px;font-weight:400">· ${L('방문 수업 선생님', 'home-visit teacher')}</span></h1>
+      <p class="sub">${L('GP가 승인한 프리랜서 선생님만 들어와요. 유치원 반·아이 정보는 보이지 않아요.', 'Only freelance teachers approved by GP. No school classes or children are shown here.')}</p>
+      ${gpfFrame('teacher', '/t', '&pc=1', 780)}</main>`;
+    bindCommon();
+  }
+
   async function teacher(view, arg) {
+    if (view === 'friends') view = '';   // older link: GP FRIENDS teachers now have their own log-in (#/visit-teacher)
     const sch = await API.school();
     const cls = sch.classes[0];
     const kids = sch.students.filter(s => s.classId === cls.id);
@@ -953,7 +1032,7 @@
   }
 
   /* ---------- GP staff (운영자): every school, family and payment ---------- */
-  const WHY = ['기관 명단 등록 도움', '부모님 문의 응대', '결제·환불 처리', '오류 확인'];
+  const WHY = ['기관 명단 등록 도움', '부모님 문의 응대', '결제·환불 처리', '오류 확인', '이용 도움 연락 (오래 안 씀)'];
   function askWhy(what, next) {
     modal(`<h2>${L('왜 여는지 골라 주세요', 'Why are you opening this?')}</h2><p style="margin:0">${esc(what)}</p>
       <div class="demo-pick">${WHY.map(w => `<button data-why="${w}"><b>${dv(w)}</b></button>`).join('')}</div>
@@ -962,19 +1041,294 @@
     document.getElementById('no').onclick = () => { closeModal(); history.back(); };
     $modal.querySelectorAll('[data-why]').forEach(b => b.onclick = async () => { await API.staffOpen(what, b.dataset.why); closeModal(); next(); });
   }
+  const gpfDb = () => { try { return JSON.parse(localStorage.getItem('gpf-demo-v2')); } catch (e) { return null; } };
+
+  /* ---------- 이용 기록 (8 Dec 2026): how often families and teachers open the programmes and their materials.
+     Real version: each programme sends one line whenever something is opened or finished (who, which material, when, how long).
+     Only counts and times are kept: no recordings or pictures of children. Numbers here are made from the ids, so they stay the same. ---------- */
+  const hashN = str => { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; return h >>> 0; };   // mixed, so similar ids give different numbers
+  const pick = (key, lo, hi) => lo + hashN(key) % (hi - lo + 1);
+  const UPROG = { pbl: 'Start PBL', phonics: 'Let’s Go Readers', math: 'Fresh Math', library: 'GB Magic Library' };
+  const UCHIP = { pbl: 'pbl', phonics: 'phonics', math: 'math', library: 'library' };
+  const ownedProgs = f => Object.keys(UPROG).filter(id => (id === 'library' ? f.subs.library : (f.subs.gpfis || f.subs[id])));
+  // Sample materials per programme: [name, type]. Types: V video, W worksheet, G game/activity, S speaking, B book.
+  const UMAT = {
+    pbl: [['Month 1 · Lesson 1 미션', 'G'], ['Lesson 1 워크시트', 'W'], ['Lesson 2 미션 영상', 'V'], ['Lesson 2 워크시트', 'W'], ['Lesson 3 미션', 'G'], ['Speech Time (발표 녹음)', 'S'], ['My Speech Book', 'B'], ['Lesson 4 미션 영상', 'V']],
+    phonics: [['Ruby 1 · Daily Essay 영상', 'V'], ['Ruby 1 · Alphabet Reading', 'G'], ['Ruby 1 워크시트', 'W'], ['Ruby 1 · Dictation', 'G'], ['Ruby 1 · Speaking Time', 'S'], ['Ruby 1 · Grammar 퀘스트', 'G'], ['Ruby 1 · Library 책', 'B'], ['Ruby 2 · Daily Essay 영상', 'V']],
+    math: [['Week 1 · 수업 영상', 'V'], ['Week 1 · 게임', 'G'], ['Week 1 워크시트', 'W'], ['Week 2 · 원 찾기 영상', 'V'], ['Week 2 · 게임', 'G'], ['Week 2 워크시트 5쪽', 'W'], ['Discussion (말하기)', 'S'], ['Week 3 · 수업 영상', 'V']],
+    library: [['Reading Book · Level A · 8', 'B'], ['Reading Book · Level B · 8', 'B'], ['Reading Book · Level C · 8', 'B'], ['Workbook · Level B · 8', 'W'], ['My Mate (Gerry가 읽어 주기)', 'S'], ['THINK 과학 영상', 'V'], ['CREATE 활동', 'G'], ['Reading Book · Level B · 7 (지난 번호)', 'B']]
+  };
+  const UTYPE = { V: () => L('영상', 'Video'), W: () => L('워크시트', 'Worksheet'), G: () => L('활동·게임', 'Activity'), S: () => L('말하기', 'Speaking'), B: () => L('책', 'Book') };
+  const DAYS7 = () => [L('월', 'Mon'), L('화', 'Tue'), L('수', 'Wed'), L('목', 'Thu'), L('금', 'Fri'), L('토', 'Sat'), L('일', 'Sun')];
+  const uAgo = d => d === null ? '-' : d === 0 ? L('오늘', 'Today') : L(d + '일 전', d + ' days ago');
+  const uBars = (vals, labels, cls) => { const m = Math.max(...vals, 1); return `<div class="ubars small">${vals.map((v, i) => `<div class="uweek"><div class="ucol"><i class="${cls}" style="width:22px;height:${Math.round(v / m * 100)}%" title="${v}"></i></div><span>${labels[i]}</span></div>`).join('')}</div>`; };
+  // 28 squares for the last four weeks: darker = more use that day
+  const uCal = (key, active) => `<div class="ucal">${Array.from({ length: 28 }, (_, i) => { const v = active ? pick(key + 'd' + i, 0, 4) : 0; return `<i class="l${v}" title="${L(28 - i + '일 전', 28 - i + ' days ago')}"></i>`; }).join('')}</div><div class="ucal-key">${L('4주 전', '4 weeks ago')}<span>${L('오늘', 'Today')}</span></div>`;
+  const uMatOpens = (id, i) => pick(id + 'mo' + i, 30, 160);
+  const uProgTotal = id => UMAT[id].reduce((a, _, i) => a + uMatOpens(id, i), 0);
+  function usageData(o) {
+    const raw = API.raw();
+    const fams = o.families.map(f => {
+      const progs = ownedProgs(f);
+      const per = progs.map(id => ({ id, opens: pick(f.id + id, 3, 26), done: pick(f.id + id + 'd', 1, 14), mins: pick(f.id + id + 'm', 20, 190) }));
+      const last = progs.length ? (Object.values(f.subs).some(x => x.status === 'cancelled') ? 17 : pick(f.id + 'last', 0, 6)) : null;   // the family that cancelled shows as idle
+      const opens = per.reduce((a, x) => a + x.opens, 0);
+      const state = !progs.length ? ['muted', L('구독 없음', 'No subscription')] : last >= 14 ? ['warn', L('2주 넘게 안 열었어요', 'Not opened for 2+ weeks')] : opens / progs.length < 6 ? ['warn', L('주 1회 미만', 'Less than weekly')] : ['ok', L('꾸준히 써요', 'Regular')];
+      return { f, per, last, opens, state };
+    });
+    const teachers = raw.school.teachers.map(t => {
+      const on = t.status === '사용 중';
+      return { t, cls: raw.school.classes.filter(c => t.classes.includes(c.id)), on,
+        logins: on ? pick(t.id + 'l', 8, 22) : 0, lessons: on ? pick(t.id + 's', 6, 19) : 0, files: on ? pick(t.id + 'f', 4, 30) : 0, last: on ? pick(t.id + 'z', 0, 3) : null };
+    });
+    const otherSch = o.schools.filter(s => s.id !== raw.school.id && s.used > 0).map(s => ({ s, lessons: pick(s.id + 's', 10, 60), files: pick(s.id + 'f', 8, 70), kids: s.used, active: pick(s.id + 'a', Math.round(s.used * .55), s.used) }));
+    return { raw, fams, teachers, otherSch };
+  }
+  const uBack = `<a class="back-link" href="#/staff/usage">← ${L('이용 기록', 'Usage')}</a>`;
+
+  // One programme: every material with opens, finishing rate, time, and home/school split
+  function usageProg(d, id) {
+    const mats = UMAT[id].map(([n, t], i) => {
+      const opens = uMatOpens(id, i), kids = Math.round(opens / pick(id + 'mr' + i, 2, 4)), fin = pick(id + 'mf' + i, t === 'V' ? 62 : 45, 96);
+      return { n, t, opens, kids, fin, mins: pick(id + 'mm' + i, t === 'V' ? 4 : 6, t === 'B' ? 18 : 14), home: pick(id + 'mh' + i, 35, 80), extra: t === 'V' ? L(`끝까지 본 비율 ${pick(id + 'me' + i, 55, 92)}%`, `watched to the end ${pick(id + 'me' + i, 55, 92)}%`) : t === 'W' ? L(`인쇄 ${pick(id + 'mp' + i, 8, 60)}번`, `printed ${pick(id + 'mp' + i, 8, 60)}×`) : t === 'S' ? L(`녹음 끝낸 아이 ${pick(id + 'ms' + i, 40, 85)}%`, `finished recording ${pick(id + 'ms' + i, 40, 85)}%`) : '' };
+    });
+    const fams = d.fams.filter(x => x.per.some(p => p.id === id));
+    const kidsActive = fams.reduce((a, x) => a + x.f.children.length, 0) + d.teachers.filter(t => t.on).length * 11 + d.otherSch.reduce((a, x) => a + Math.round(x.active / 2), 0);
+    const total = mats.reduce((a, m) => a + m.opens, 0);
+    const started = 100, half = pick(id + 'h', 70, 85), done = pick(id + 'dn', 45, half - 8);
+    const days = Array.from({ length: 7 }, (_, i) => pick(id + 'day' + i, i > 4 ? 20 : 35, i > 4 ? 70 : 95));
+    const tod = [pick(id + 't0', 10, 25), pick(id + 't1', 30, 60), pick(id + 't2', 40, 80), pick(id + 't3', 8, 20)];
+    const lv = id === 'phonics' ? ['Ruby', 'Sapphire', 'Emerald', 'Diamond'] : ['Level A', 'Level B', 'Level C'];
+    return `${uBack}<h1><span class="chip ${UCHIP[id]}" style="font-size:16px;vertical-align:3px">${UPROG[id]}</span> ${L('이용 기록', 'usage')}</h1>
+      <p class="sub">${L('2027년 3월 · 가정 + 기관 · 샘플 숫자', 'March 2027 · homes + schools · sample numbers')}</p>
+      <div class="grid4">
+        <div class="panel stat"><b>${total.toLocaleString()}</b><span>${L('자료를 연 횟수', 'Material opens')}</span></div>
+        <div class="panel stat"><b>${kidsActive}</b><span>${L('이번 달 쓴 아이', 'Children active')}</span></div>
+        <div class="panel stat"><b>${pick(id + 'avg', 35, 80)}${L('분', ' min')}</b><span>${L('아이 1명 주당 평균 시간', 'Average time per child per week')}</span></div>
+        <div class="panel stat"><b>${done}%</b><span>${L('이번 달 내용을 끝낸 아이', 'Finished this month\'s content')}</span></div>
+      </div>
+      <div class="panel scroll"><h2>${L('자료별', 'Per material')}</h2>
+        <table class="utab"><tr><th>${L('자료', 'Material')}</th><th>${L('종류', 'Type')}</th><th class="num">${L('연 횟수', 'Opens')}</th><th class="num">${L('연 아이', 'Children')}</th><th class="num">${L('끝낸 비율', 'Finished')}</th><th class="num">${L('평균 시간', 'Avg time')}</th><th>${L('집 / 기관', 'Home / school')}</th><th>${L('더 보기', 'More')}</th></tr>
+        ${mats.map(m => `<tr><td>${dv(m.n)}</td><td><span class="badge muted">${UTYPE[m.t]()}</span></td><td class="num">${m.opens}</td><td class="num">${m.kids}</td>
+          <td class="num"><span class="ufin"><i style="width:${m.fin}%"></i></span>${m.fin}%</td><td class="num">${m.mins}${L('분', ' min')}</td>
+          <td><span class="usplit"><i style="width:${m.home}%"></i></span><small class="dim">${m.home}% / ${100 - m.home}%</small></td><td class="dim">${m.extra}</td></tr>`).join('')}</table>
+        <p class="note" style="margin-top:8px">${L('끝낸 비율이 낮은 자료는 너무 길거나 어려울 수 있어요. 콘텐츠 팀에 알려 주세요.', 'Materials with a low finishing rate may be too long or too hard. Tell the content team.')}</p></div>
+      <div class="grid3">
+        <div class="panel"><h2>${L('어디까지 했나', 'How far children get')}</h2>
+          ${[[L('시작', 'Started'), started], [L('절반', 'Halfway'), half], [L('끝까지', 'Finished'), done]].map(([t, v]) => `<div class="ufun"><span>${t}</span><b><i style="width:${v}%"></i></b><em>${v}%</em></div>`).join('')}</div>
+        <div class="panel"><h2>${L('요일별', 'By weekday')}</h2>${uBars(days, DAYS7(), 'u-' + UCHIP[id])}</div>
+        <div class="panel"><h2>${L('시간대별', 'By time of day')}</h2>${uBars(tod, [L('아침', 'Morning'), L('낮', 'Day'), L('저녁', 'Evening'), L('밤 9시 후', 'After 9pm')], 'u-' + UCHIP[id])}</div>
+      </div>
+      <div class="panel"><h2>${L('레벨별 아이 수', 'Children per level')}</h2><table>${lv.map((n, i) => { const v = pick(id + 'lv' + i, 6, 40); return `<tr><td>${n}</td><td style="width:70%"><span class="ufin wide"><i class="u-${UCHIP[id]}" style="width:${Math.round(v / 40 * 100)}%"></i></span></td><td class="num">${v}${L('명', '')}</td></tr>`; }).join('')}</table></div>`;
+  }
+
+  // One school teacher: what they opened in class, day by day (the teacher's own use; no child details)
+  function usageTeacher(d, tid) {
+    const x = d.teachers.find(t => t.t.id === tid);
+    if (!x) return uBack;
+    const c = x.cls[0];
+    const progs = d.raw.school.licence.products;
+    const rows = x.on ? Array.from({ length: 10 }, (_, i) => {
+      const p = progs[pick(tid + 'rp' + i, 0, progs.length - 1)], m = UMAT[p][pick(tid + 'rm' + i, 0, 7)];
+      const how = m[1] === 'W' ? L('인쇄', 'Printed') : m[1] === 'V' ? L('교실 화면에 틀기', 'Shown on the class screen') : m[1] === 'S' ? L('반 전체 말하기', 'Whole-class speaking') : L('태블릿으로 같이 하기', 'Done together on tablets');
+      return { day: Math.floor(i * 2.6) + x.last, time: `${pick(tid + 'h' + i, 9, 14)}:${String(pick(tid + 'mi' + i, 0, 5) * 10).padStart(2, '0')}`, p, m: m[0], how, mins: pick(tid + 'mn' + i, 5, 30) };
+    }) : [];
+    const perProg = progs.map(p => ({ p, n: rows.filter(r => r.p === p).length * pick(tid + p, 2, 4) }));
+    return `${uBack}<h1>${esc(x.t.name)} <span class="dim" style="font-size:16px;font-weight:400">· ${esc(d.raw.school.name)} · ${c ? esc(c.name) : L('반 없음', 'no class')}</span></h1>
+      <p class="sub">${L('선생님이 수업에서 연 자료 · 2027년 3월', 'What this teacher opened in class · March 2027')}</p>
+      ${x.on ? `<div class="grid4">
+        <div class="panel stat"><b>${x.logins}</b><span>${L('로그인', 'Log-ins')}</span></div>
+        <div class="panel stat"><b>${x.lessons}</b><span>${L('수업 화면 열기', 'Lessons opened')}</span></div>
+        <div class="panel stat"><b>${x.files}</b><span>${L('자료 열람 (워크시트·영상)', 'Materials opened')}</span></div>
+        <div class="panel stat"><b>${pick(tid + 'ka', 8, 12)}/12</b><span>${L('이번 주 들어온 반 아이', 'Class children in this week')}</span></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>${L('지난 4주 접속', 'Last four weeks')}</h2>${uCal(tid, true)}</div>
+        <div class="panel"><h2>${L('프로그램별 수업', 'Lessons per programme')}</h2><table>${perProg.map(r => `<tr><td><span class="chip ${UCHIP[r.p]}">${UPROG[r.p]}</span></td><td class="num">${r.n}${L('번', '×')}</td><td class="dim">${L('진도', 'Class at')} ${c ? (c.months[r.p] || 0) : 0}${L('번째 달', '. month')}</td></tr>`).join('')}</table></div>
+      </div>
+      <div class="panel scroll"><h2>${L('최근 수업 기록', 'Recent lessons')}</h2><table class="utab"><tr><th>${L('언제', 'When')}</th><th>${L('프로그램', 'Programme')}</th><th>${L('자료', 'Material')}</th><th>${L('어떻게', 'How')}</th><th class="num">${L('시간', 'Time')}</th></tr>
+        ${rows.map(r => `<tr><td>${uAgo(r.day)} ${r.time}</td><td><span class="chip ${UCHIP[r.p]}">${UPROG[r.p].replace('GB Magic ', '')}</span></td><td>${dv(r.m)}</td><td>${r.how}</td><td class="num">${r.mins}${L('분', ' min')}</td></tr>`).join('')}</table></div>
+      <p class="note">${L('반 아이 한 명 한 명의 진도는 원장님·선생님 화면에 있어요. GP는 필요할 때 기관 상세에서 이유를 남기고 열어요.', 'Each child\'s progress is in the principal\'s and teacher\'s screens. GP opens it from the school details, giving a reason.')}</p>`
+      : `<div class="panel"><p style="margin:0">${L('아직 초대를 받아들이지 않아서 기록이 없어요. 원장님께 초대를 다시 보내 달라고 할 수 있어요.', 'Has not accepted the invitation yet, so there is no record. The principal can send the invitation again.')}</p></div>`}`;
+  }
+
+  // One family: per child, per programme, plus recent sessions. Opening this asks for a reason first (see staff()).
+  function usageFamily(d, fid) {
+    const x = d.fams.find(y => y.f.id === fid);
+    if (!x) return uBack;
+    const kids = x.f.children;
+    const sess = x.per.length ? Array.from({ length: 10 }, (_, i) => {
+      const k = kids[pick(fid + 'sk' + i, 0, kids.length - 1)], p = x.per[pick(fid + 'sp' + i, 0, x.per.length - 1)].id, m = UMAT[p][pick(fid + 'sm' + i, 0, 7)];
+      const fin = pick(fid + 'sf' + i, 0, 3) > 0;
+      return { day: x.last + Math.floor(i * 1.7), time: `${pick(fid + 'sh' + i, 16, 20)}:${String(pick(fid + 'sn' + i, 0, 5) * 10).padStart(2, '0')}`, k, p, m: m[0], mins: pick(fid + 'sx' + i, 4, 25), fin };
+    }) : [];
+    return `${uBack}<h1>${esc(x.f.name)} ${L('님 가정', 'family')} <span class="badge ${x.state[0]}" style="vertical-align:4px">${x.state[1]}</span></h1>
+      <p class="sub">${L('아이별 이용 기록 · 2027년 3월 · 이 화면을 연 기록이 열람 기록에 남았어요', 'Usage per child · March 2027 · opening this screen was written to the access log')}</p>
+      ${x.per.length ? `<div class="grid2">
+        <div class="panel"><h2>${L('지난 4주 접속', 'Last four weeks')}</h2>${uCal(fid, x.last < 14)}${x.last >= 14 ? `<p class="note" style="margin-top:8px">${L(`${x.last}일 동안 안 열었어요. 이용 도움 안내(O-09)를 보내거나 전화해 보세요.`, `Not opened for ${x.last} days. Send the help message (O-09) or call.`)}</p>` : ''}</div>
+        <div class="panel"><h2>${L('아이별 · 프로그램별', 'Per child and programme')}</h2><table>
+          ${kids.map(k => x.per.map((p, j) => { const pr = (k.progress || {})[p.id] || 0, tot = P.find(q => q.id === p.id) ? P.find(q => q.id === p.id).total : 12; return `<tr>${j ? '<td></td>' : `<td><b>${esc(k.name)}</b> <small class="dim">${k.level ? 'Level ' + k.level : ''}</small></td>`}<td><span class="chip ${UCHIP[p.id]}">${UPROG[p.id].replace('GB Magic ', '')}</span></td><td style="width:34%"><span class="ufin wide"><i class="u-${UCHIP[p.id]}" style="width:${Math.min(100, Math.round(pr / tot * 100))}%"></i></span></td><td class="num">${pr}/${tot}</td><td class="num dim">${pick(fid + k.id + p.id, 10, 120)}${L('분', ' min')}</td></tr>`; }).join('')).join('')}
+        </table></div>
+      </div>
+      <div class="panel scroll"><h2>${L('최근 이용', 'Recent sessions')}</h2><table class="utab"><tr><th>${L('언제', 'When')}</th><th>${L('아이', 'Child')}</th><th>${L('프로그램', 'Programme')}</th><th>${L('자료', 'Material')}</th><th class="num">${L('시간', 'Time')}</th><th>${L('끝냄', 'Finished')}</th></tr>
+        ${sess.map(r => `<tr><td>${uAgo(r.day)} ${r.time}</td><td>${esc(r.k.name)}</td><td><span class="chip ${UCHIP[r.p]}">${UPROG[r.p].replace('GB Magic ', '')}</span></td><td>${dv(r.m)}</td><td class="num">${r.mins}${L('분', ' min')}</td><td>${r.fin ? `<span class="badge ok">${L('끝냄', 'Done')}</span>` : `<span class="badge muted">${L('중간에 나감', 'Left early')}</span>`}</td></tr>`).join('')}</table></div>`
+      : `<div class="panel"><p style="margin:0">${L('구독한 프로그램이 없어서 이용 기록이 없어요.', 'No subscription, so there is no usage record.')}${x.f.schoolLink ? ' ' + L(`아이는 기관(${esc(x.f.schoolLink)})에서 써요.`, `The child uses it at school (${esc(x.f.schoolLink)}).`) : ''}</p></div>`}
+      <p class="note">${L('여기에는 연 횟수·시간·끝냈는지만 있어요. 아이 목소리, 그림, 답한 내용은 모으지 않아요.', 'Only opens, time and whether it was finished. Children\'s voices, drawings and answers are not collected.')}</p>`;
+  }
+
+  function usagePage(o, arg = '') {
+    const d = usageData(o);
+    if (arg.startsWith('prog-')) return usageProg(d, arg.slice(5));
+    if (arg.startsWith('teacher-')) return usageTeacher(d, arg.slice(8));
+    if (arg.startsWith('fam-')) return usageFamily(d, arg.slice(4));
+    const { raw, fams, teachers, otherSch } = d;
+    const totalOpens = fams.reduce((a, x) => a + x.opens, 0) + teachers.reduce((a, x) => a + x.lessons + x.files, 0) + otherSch.reduce((a, x) => a + x.lessons + x.files, 0);
+    const withSub = fams.filter(x => x.per.length), regular = withSub.filter(x => x.state[0] === 'ok').length, idle = withSub.filter(x => x.last >= 14).length;
+    const byProg = Object.keys(UPROG).map(id => ({ id, n: fams.reduce((a, x) => a + ((x.per.find(p => p.id === id) || {}).opens || 0), 0) + teachers.reduce((a, x) => a + (x.on ? pick(x.t.id + id, 2, 9) : 0), 0) }));
+    const top = byProg.slice().sort((a, b) => uProgTotal(b.id) - uProgTotal(a.id))[0];
+    const weeks = [1, 2, 3, 4].map(w => ({ w, v: Object.keys(UPROG).map(id => ({ id, n: pick('w' + w + id, 6, 40) })) }));
+    const wmax = Math.max(...weeks.flatMap(w => w.v.map(x => x.n)));
+    const TOPMAT = Object.keys(UMAT).flatMap(id => UMAT[id].map(([n], i) => ({ id, n, v: uMatOpens(id, i) }))).sort((x, y) => y.v - x.v).slice(0, 5);   // same numbers as the programme pages
+    const more = L('자세히 ›', 'Details ›');
+    return `<h1>${L('이용 기록', 'Usage')}</h1><p class="sub">${L('가정과 선생님이 프로그램과 자료를 얼마나 여는지 · 2027년 3월 · 샘플 숫자 · 이름이나 프로그램을 누르면 자세히 보여요', 'How often families and teachers open the programmes and materials · March 2027 · sample numbers · click a name or programme for details')}</p>
+      <div class="grid3">
+        <div class="panel stat"><b>${totalOpens.toLocaleString()}</b><span>${L('이번 달 열어본 횟수 (가정 + 기관)', 'Opens this month (homes + schools)')}</span></div>
+        <div class="panel stat"><b>${regular}/${withSub.length}</b><span>${L('꾸준히 쓰는 구독 가정', 'Subscribed families using it regularly')}</span></div>
+        <div class="panel stat ${idle ? 'alert' : ''}"><b>${idle}</b><span>${L('2주 넘게 안 연 가정 · 연락해 보기', 'Families idle 2+ weeks · worth a call')}</span></div>
+      </div>
+      <div class="uprogs">${byProg.map(p => `<a class="panel uprog" href="#/staff/usage/prog-${p.id}"><span class="chip ${UCHIP[p.id]}">${UPROG[p.id]}</span><b>${uProgTotal(p.id).toLocaleString()}</b><small>${L('이번 달 연 횟수', 'opens this month')}</small><em>${L('자료별 · 요일별 · 레벨별', 'per material · weekday · level')} ›</em></a>`).join('')}</div>
+      <div class="grid2">
+        <div class="panel"><h2>${L('주별 열람 (프로그램별)', 'Opens per week, by programme')}</h2>
+          <div class="ubars">${weeks.map(w => `<div class="uweek"><div class="ucol">${w.v.map(x => `<i class="u-${UCHIP[x.id]}" style="height:${Math.round(x.n / wmax * 100)}%" title="${UPROG[x.id]} ${x.n}"></i>`).join('')}</div><span>${L(w.w + '주', 'Wk ' + w.w)}</span></div>`).join('')}</div>
+          <div class="ulegend">${Object.keys(UPROG).map(id => `<a href="#/staff/usage/prog-${id}"><i class="u-${UCHIP[id]}"></i>${UPROG[id]}</a>`).join('')}</div>
+          <p class="note" style="margin-top:8px">${L('이번 달 가장 많이 연 프로그램: ', 'Most opened this month: ')}<b>${UPROG[top.id]}</b></p></div>
+        <div class="panel"><h2>${L('많이 연 자료 TOP 5', 'Most opened materials')}</h2><table>
+          ${TOPMAT.map((m, i) => `<tr><td class="dim">${i + 1}</td><td><a class="ulink" href="#/staff/usage/prog-${m.id}"><span class="chip ${UCHIP[m.id]}">${UPROG[m.id].replace('GB Magic ', '')}</span> ${dv(m.n)}</a></td><td class="num">${m.v}${L('회', '')}</td></tr>`).join('')}</table></div>
+      </div>
+      <div class="panel scroll"><h2>${L('가정 (부모님·아이)', 'Families (parents and children)')}</h2>
+        <table class="utab"><tr><th>${L('보호자', 'Parent')}</th><th>${L('아이', 'Children')}</th><th>${L('프로그램별 이번 달', 'This month per programme')}</th><th class="num">${L('활동 완료', 'Activities done')}</th><th class="num">${L('학습 시간', 'Time')}</th><th>${L('마지막 접속', 'Last opened')}</th><th>${L('상태', 'Status')}</th><th></th></tr>
+        ${fams.map(x => `<tr><td><a class="ulink" href="#/staff/usage/fam-${x.f.id}">${esc(x.f.name)}</a></td><td>${x.f.children.map(c => esc(c.name)).join(', ')}</td>
+          <td>${x.per.map(p => `<span class="chip ${UCHIP[p.id]}">${UPROG[p.id].replace('GB Magic ', '')} ${p.opens}${L('회', '×')}</span>`).join(' ') || '<span class="dim">-</span>'}</td>
+          <td class="num">${x.per.reduce((a, p) => a + p.done, 0) || '-'}</td><td class="num">${x.per.length ? Math.round(x.per.reduce((a, p) => a + p.mins, 0) / 60 * 10) / 10 + L('시간', ' h') : '-'}</td>
+          <td>${uAgo(x.last)}</td><td><span class="badge ${x.state[0]}">${x.state[1]}</span></td><td><a class="ulink" href="#/staff/usage/fam-${x.f.id}">${more}</a></td></tr>`).join('')}</table>
+        <p class="note" style="margin-top:8px">${L('한 가정의 아이별 기록을 열 때는 이유를 고르고, 열람 기록에 남아요.', 'Opening one family\'s per-child record asks for a reason and is written to the access log.')}</p></div>
+      <div class="panel scroll"><h2>${L('기관 선생님', 'School teachers')} <span class="dim" style="font-size:14px;font-weight:400">· ${esc(raw.school.name)}</span></h2>
+        <table><tr><th>${L('선생님', 'Teacher')}</th><th>${L('반', 'Class')}</th><th class="num">${L('로그인', 'Log-ins')}</th><th class="num">${L('수업 화면 열기', 'Lessons opened')}</th><th class="num">${L('자료 열람 (워크시트·영상)', 'Materials opened')}</th><th>${L('마지막 접속', 'Last opened')}</th><th></th></tr>
+        ${teachers.map(x => `<tr><td><a class="ulink" href="#/staff/usage/teacher-${x.t.id}">${esc(x.t.name)}</a></td><td>${esc(x.cls.map(c => c.name).join(', ') || '-')}</td><td class="num">${x.on ? x.logins : '-'}</td><td class="num">${x.on ? x.lessons : '-'}</td><td class="num">${x.on ? x.files : '-'}</td><td>${x.on ? uAgo(x.last) : `<span class="badge warn">${L('아직 로그인 안 함', 'Not logged in yet')}</span>`}</td><td><a class="ulink" href="#/staff/usage/teacher-${x.t.id}">${more}</a></td></tr>`).join('')}</table>
+        ${otherSch.length ? `<h2 style="margin-top:18px">${L('다른 기관', 'Other schools')}</h2><table><tr><th>${L('기관', 'School')}</th><th class="num">${L('수업 화면 열기', 'Lessons opened')}</th><th class="num">${L('자료 열람', 'Materials opened')}</th><th class="num">${L('이번 달 쓴 아이', 'Children active')}</th></tr>
+          ${otherSch.map(x => `<tr><td>${esc(x.s.name)}</td><td class="num">${x.lessons}</td><td class="num">${x.files}</td><td class="num">${x.active}/${x.kids}</td></tr>`).join('')}</table>` : ''}</div>
+      <p class="note">${L('기록하는 것: 프로그램·자료를 연 횟수, 끝낸 활동, 학습 시간, 마지막 접속. 아이 목소리·사진·답 내용은 여기에 모으지 않아요. 부모님은 학습 리포트에서 우리 아이 것만, 원장님은 우리 기관 것만 봐요.', 'Recorded: how often programmes and materials are opened, activities finished, time spent, last opened. Children\'s voices, pictures and answers are not collected here. Parents see only their own child in Learning reports; principals see only their own school.')}</p>`;
+  }
+
+  /* ---------- 알림톡 page (관리자 → 공통, 8 Dec 2026). The full message list is platform/content/alimtalk-templates.md.
+     Nothing is sent: 보내기 only adds a line to the sample log. GP FRIENDS lines come from the GP FRIENDS sample's own log. ---------- */
+  const ATPL = [
+    ['O-01', 'online', '학부모', '구독 시작', '첫 결제 직후'], ['O-02', 'online', '학부모', '결제 예정', '결제 3일 전'], ['O-03', 'online', '학부모', '결제 완료', '매달 결제 때'],
+    ['O-04', 'online', '학부모', '결제 실패', '카드 결제가 안 됐을 때'], ['O-05', 'online', '학부모', '해지 접수', '해지했을 때'], ['O-06', 'online', '학부모', '새 달 내용 열림', '새 달 내용이 열릴 때 (확인 필요)'],
+    ['O-07', 'online', '학부모', '쿠폰 도착', '아이가 목표를 이뤘을 때'], ['O-08', 'online', '학부모', '학습 리포트', '매달 초'], ['O-09', 'online', '학부모', '이용 도움 안내', '2주 동안 안 열었을 때 (확인 필요)'],
+    ['O-10', 'online', '학부모', '상담 접수', 'GP INSIGHT 문의를 남겼을 때'], ['O-11', 'online', '학부모', '상담 답변', '답변이 달렸을 때'], ['O-12', 'online', '기관 선생님', '선생님 초대', '원장님이 초대했을 때'],
+    ['O-13', 'online', '기관', '견적서 발송', '견적서를 보낼 때'], ['O-14', 'online', '기관', '이용권 시작', '입금 확인 후'], ['O-15', 'online', '기관', '체험 종료 예정', '체험 끝나기 3일 전'],
+    ['O-16', 'online', '기관', '이용권 만료 예정', '끝나기 30일 전'], ['O-17', 'online', '상담 선생님', '새 상담 배정', '문의가 배정됐을 때'],
+    ['F-01', 'gpf', '학부모', '신청 접수', '신청했을 때'], ['F-02', 'gpf', '학부모', '반에 배정', '반에 들어갔을 때'], ['F-03', 'gpf', '학부모', '수업 확정 + 입금 안내', '반이 확정됐을 때'],
+    ['F-04', 'gpf', '학부모', '입금 확인', '입금 확인 후'], ['F-05', 'gpf', '학부모', '수업 전날', '수업 하루 전'], ['F-06', 'gpf', '학부모', '선생님 출발', '선생님이 출발을 누를 때'],
+    ['F-07', 'gpf', '학부모', '수업 끝', '수업 기록을 보낼 때'], ['F-08', 'gpf', '학부모·선생님', '새 채팅', '새 반 채팅 (링크만)'], ['F-09', 'gpf', '학부모', '취소·합반', '최소 인원이 안 모였을 때'],
+    ['F-10', 'gpf', '선생님', '지원 접수', '지원했을 때'], ['F-11', 'gpf', '선생님', '승인', '승인됐을 때'], ['F-12', 'gpf', '선생님', '반 배정', '반을 맡았을 때'], ['F-13', 'gpf', '선생님', '수업 전날', '수업 하루 전'],
+    ['N-01', 'notice', L('고른 사람', 'Chosen group'), '운영 안내', L('GP가 직접 보낼 때 (정보만)', 'Sent by GP (information only)')], ['N-02', 'notice', L('한 반', 'One class'), 'GP FRIENDS 반 공지', L('한 반의 학부모·선생님에게', 'To one class')]
+  ];
+  const AGROUP = { online: () => L('온라인 프로그램', 'Online programmes'), gpf: () => 'GP FRIENDS', notice: () => L('직접 보내기', 'Sent by GP') };
+  const ATLOG = [
+    ['2027-03-15 09:00', 'O-02 결제 예정', '김지민', 'ok'], ['2027-03-15 08:30', 'O-08 학습 리포트', '김지민', 'ok'], ['2027-03-14 19:12', 'O-11 상담 답변', '이수진', 'ok'],
+    ['2027-03-14 10:03', 'O-12 선생님 초대', '강선생님 (해바라기 영어유치원)', 'sms'], ['2027-03-13 07:00', 'O-04 결제 실패', '최민호', 'fail'], ['2027-03-12 18:20', 'O-15 체험 종료 예정', '도토리 어린이집 윤원장', 'ok'],
+    ['2027-03-10 11:45', 'O-10 상담 접수', '김지민', 'ok'], ['2027-03-02 09:05', 'O-01 구독 시작', '김지민', 'ok']
+  ];
+  const ASTATE = { ok: () => [L('도착', 'Delivered'), 'ok'], sms: () => [L('문자로 보냄', 'Sent as text'), 'warn'], fail: () => [L('실패', 'Failed'), 'bad'] };
+  const sentByStaff = () => { try { return JSON.parse(localStorage.getItem('gpdemo.alimtalkSent')) || []; } catch (e) { return []; } };
+  function alimtalkTargets(o) {
+    const g = gpfDb(), t = [];
+    if (g) g.classes.filter(c => c.status !== 'cancel').forEach(c => t.push(['gpf:' + c.id, `GP FRIENDS · ${c.name} (${c.dong})`, c.kids.length + 1, 'N-02', c.name]));
+    if (g) t.push(['gpft', L('GP FRIENDS 선생님 전체', 'All GP FRIENDS teachers'), g.teachers.filter(x => x.status === 'active').length, 'N-01']);
+    t.push(['subs', L('온라인 프로그램 구독 가정 전체', 'All subscribed families'), o.families.filter(f => Object.keys(f.subs).length).length, 'N-01']);
+    t.push(['schools', L('기관 원장님 전체 (이용·체험 중)', 'All school principals (active or trial)'), o.schools.filter(x => x.used > 0).length, 'N-01']);
+    return t;
+  }
+  function alimtalkPage(o) {
+    const g = gpfDb();
+    const gLog = g ? g.notices.map(n => [n.at, 'F · ' + n.title, n.to, 'ok', true]) : [];
+    const mine = sentByStaff().map(x => [x.at, x.tpl + ' ' + x.title, x.to + ' · ' + x.n + L('명', ''), 'ok']);
+    const log = [...mine, ...gLog, ...ATLOG];
+    const base = 1240, sent = base + log.length, failed = 6;
+    const targets = alimtalkTargets(o);
+    return `<h1>${L('알림톡', 'KakaoTalk notices')}</h1><p class="sub">${L('온라인 프로그램과 GP FRIENDS가 같은 카카오 채널(GPEIS)로 보내요 · 2027년 3월 · 샘플 숫자', 'Online programmes and GP FRIENDS send from one Kakao channel (GPEIS) · March 2027 · sample numbers')}</p>
+      <div class="grid3">
+        <div class="panel stat"><b>${sent.toLocaleString()}</b><span>${L('이번 달 보낸 알림톡', 'Sent this month')}</span></div>
+        <div class="panel stat ${failed ? 'alert' : ''}"><b>${failed}</b><span>${L('실패 · 번호 확인 필요 (일부는 문자로 대신 보냄)', 'Failed · check numbers (some sent as text)')}</span></div>
+        <div class="panel stat"><b>${won(sent * 10)}</b><span>${L('이번 달 비용 (건당 약 ₩10, 확인 필요)', 'Cost this month (about ₩10 each, to check)')}</span></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>${L('보내기', 'Send a notice')}</h2>
+          <form id="atF" class="adm-form at-form">
+            <label>${L('받는 사람', 'To')}<select name="to">${targets.map(([v, n, c]) => `<option value="${v}">${esc(n)} · ${c}${L('명', '')}</option>`).join('')}</select></label>
+            <label>${L('제목', 'Title')}<input name="title" value="${L('3월 1일 공휴일 휴강', 'No lessons on 1 March (holiday)')}"></label>
+            <label>${L('내용', 'Message')}<textarea name="body" rows="3">${L('3월 1일(월)은 공휴일이라 수업이 없어요. 보강 날짜는 반 채팅으로 알려드릴게요.', 'There are no lessons on Monday 1 March (holiday). We will share the make-up date in the class chat.')}</textarea></label>
+            <div class="at-prev"><div class="at-head">${L('알림톡 도착', 'KakaoTalk notice')}</div><div class="at-body" id="atPrev"></div></div>
+            <p class="note" id="atCount" style="margin:0"></p>
+            <button class="btn primary big" type="submit">${L('보내기 (샘플: 실제로 보내지 않음)', 'Send (sample: nothing is sent)')}</button>
+          </form>
+          <p class="note">${L('알림톡에는 정보만 담아요. 새 반 소식·할인·이벤트는 광고 메시지로, 마케팅 수신에 동의한 분에게만 보내요.', 'Notices carry information only. New classes, discounts and events go as ad messages, only to people who agreed to marketing.')}</p></div>
+        <div class="panel"><h2>${L('보낸 기록', 'Sent')}</h2><table class="at-log">
+          <tr><th>${L('보낸 때', 'When')}</th><th>${L('메시지', 'Message')}</th><th>${L('받는 사람', 'To')}</th><th>${L('결과', 'Result')}</th></tr>
+          ${log.slice(0, 14).map(([at, t, to, st, isG]) => { const [lab, cls] = ASTATE[st](); return `<tr><td class="dim">${esc(String(at).replace(/^2027-/, ''))}</td><td>${isG ? '<span class="chip gpfis">GP FRIENDS</span> ' : ''}${esc(t)}</td><td>${esc(to)}</td><td><span class="badge ${cls}">${lab}</span></td></tr>`; }).join('')}</table>
+          <p class="note" style="margin-top:8px">${L('받는 사람 전화번호는 여기에 보이지 않아요. 기록은 1년 보관 (확인 필요).', 'Phone numbers are not shown here. Kept for one year (to check).')}</p></div>
+      </div>
+      <details class="panel at-tpl" open><summary><h2 style="display:inline">${L('템플릿', 'Templates')} <span class="dim" style="font-size:14px;font-weight:400">· ${ATPL.length}${L('개 · 12월 말 카카오에 한꺼번에 승인 신청', ' · all go to Kakao for approval in late December')}</span></h2></summary>
+        <table class="utab"><tr><th>${L('번호', 'No.')}</th><th>${L('구분', 'Group')}</th><th>${L('이름', 'Name')}</th><th>${L('받는 사람', 'To')}</th><th>${L('보내는 때', 'Sent when')}</th><th>${L('카카오 승인', 'Kakao approval')}</th></tr>
+        ${ATPL.map(([id, gr, to, n, when]) => `<tr><td class="dim">${id}</td><td>${AGROUP[gr]()}</td><td><b>${n}</b></td><td>${esc(to)}</td><td class="dim">${esc(when)}</td><td><span class="badge muted">${L('신청 전', 'Not sent yet')}</span></td></tr>`).join('')}</table>
+        <p class="note" style="margin-top:8px">${L('문구 초안: platform/content/alimtalk-templates.md', 'Draft wording: platform/content/alimtalk-templates.md')}</p></details>`;
+  }
+  function bindAlimtalk(o) {
+    const f = document.getElementById('atF'); if (!f) return;
+    const targets = alimtalkTargets(o);
+    const upd = () => {
+      const t = targets.find(x => x[0] === f.to.value) || targets[0];
+      const head = t[3] === 'N-02' ? `[GP FRIENDS] ${t[4]} ${L('안내', 'notice')}: ` : `[GPEIS] ${f.title.value} ${L('안내드려요.', '')}\n`;
+      document.getElementById('atPrev').textContent = head + f.body.value;
+      document.getElementById('atCount').innerHTML = L(`템플릿 ${t[3]} · <b>${t[2]}명</b>에게 · 약 ${won(t[2] * 10)}`, `Template ${t[3]} · to <b>${t[2]}</b> people · about ${won(t[2] * 10)}`);
+    };
+    f.oninput = upd; f.onchange = upd; upd();
+    f.onsubmit = e => {
+      e.preventDefault();
+      const t = targets.find(x => x[0] === f.to.value) || targets[0];
+      const list = sentByStaff(); const d = new Date();
+      list.unshift({ at: '2027-03-15 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), tpl: t[3], title: f.title.value, to: t[1], n: t[2] });
+      try { localStorage.setItem('gpdemo.alimtalkSent', JSON.stringify(list)); } catch (err) {}
+      toast(L(`${t[2]}명에게 보낸 것으로 기록했어요 (샘플이라 실제로 보내지 않았어요)`, `Logged as sent to ${t[2]} people (sample: nothing was sent)`));
+      render(true);
+    };
+  }
+
   const shown = new Set();
+  let admSideTop = 0;
   async function staff(tab = '', arg) {
     const o = await API.staffOverview();
-    const TABS = [['', L('한눈에 보기', 'Overview')], ['schools', L('기관', 'Schools')], ['families', L('가정 회원', 'Families')], ['payments', L('결제', 'Payments')], ['consults', L('GP INSIGHT 문의', 'GP INSIGHT inquiries')], ['log', L('열람 기록', 'Access log')], ['data', L('데이터 보기', 'Data')]];
-    const side = `<aside class="side"><div class="who"><b>${L('GP 운영자', 'GP staff')}</b>${L('모든 기관·가정 · 2단계 로그인', 'All schools and families · two-step login')}</div>
-      ${TABS.map(([k, n]) => `<a href="#/staff${k ? '/' + k : ''}" class="${k === tab || (k === 'schools' && tab === 'school') || (k === 'families' && tab === 'family') ? 'on' : ''}">${n}</a>`).join('')}</aside>`;
+    if (tab === 'friends') tab = 'gpf';   // older link
+    // One menu in three sections (8 Dec 2026). GP FRIENDS pages show the GP FRIENDS admin screens without their own menu.
+    const g = gpfDb();
+    const gpfNew = g ? g.requests.filter(r => r.status === 'new').length : 0, gpfWait = g ? g.teachers.filter(t => t.status === 'pending').length : 0;
+    const MENU = [
+      [L('온라인 프로그램', 'Online programmes'), [['', L('한눈에 보기', 'Overview')], ['usage', L('이용 기록', 'Usage')], ['schools', L('기관', 'Schools')], ['families', L('가정 회원', 'Families')], ['payments', L('결제', 'Payments')], ['consults', L('GP INSIGHT 문의', 'GP INSIGHT inquiries')]]],
+      ['GP FRIENDS', [['gpf', L('오늘', 'Today')], ['gpf-classes', L('반 관리', 'Classes')], ['gpf-inbox', L('신청함', 'Sign-ups'), gpfNew], ['gpf-families', L('학부모·아이', 'Families')], ['gpf-teachers', L('선생님', 'Teachers'), gpfWait], ['gpf-chats', L('문의함', 'Chats')], ['gpf-money', L('정산', 'Settlement')]]],
+      [L('공통', 'Shared'), [['alimtalk', L('알림톡', 'KakaoTalk notices')], ['log', L('열람 기록', 'Access log')], ['data', L('데이터 보기', 'Data')]]]
+    ];
+    const isOn = k => k === tab || (k === 'schools' && tab === 'school') || (k === 'families' && tab === 'family');
+    const side = `<aside class="side adm-side"><div class="who"><b>${L('GP 본사', 'GP head office')}</b>${L('관리자 · 2단계 로그인', 'Admin · two-step log-in')}</div>
+      ${MENU.map(([h, items]) => `<div class="side-h">${h}</div>${items.map(([k, n, b]) => `<a href="#/staff${k ? '/' + k : ''}" class="${isOn(k) ? 'on' : ''}">${n}${b ? ` <span class="badge warn">${b}</span>` : ''}</a>`).join('')}`).join('')}</aside>`;
     const allReceipts = o.families.flatMap(f => f.receipts.map(r => ({ ...r, fam: f.name, famId: f.id })));
     const pname = id => prod(id).name.replace('GB Magic ', '');
     const famSubs = f => [...P, prod('gpfis')].filter(p => f.subs[p.id]).map(p => `<span class="chip ${p.id}">${pname(p.id)}${f.subs[p.id].status === 'cancelled' ? L(' (해지 예약)', ' (cancelled)') : ''}</span>`).join(' ') || `<span class="dim">${L('없음', 'None')}</span>`;
     let body = '';
     if (!tab) {
       const active = o.families.reduce((a, f) => a + Object.values(f.subs).filter(s => s.status === 'active').length, 0);
-      body = `<h1>${L('운영 한눈에 보기', 'Overview')}</h1><p class="sub">${L('2027년 3월 · 샘플 숫자', 'March 2027 · sample numbers')}</p>
+      body = `<h1>${L('온라인 프로그램 한눈에 보기', 'Online programmes overview')}</h1><p class="sub">${L('2027년 3월 · 샘플 숫자', 'March 2027 · sample numbers')}</p>
       <div class="grid3">
         <div class="panel stat"><b>${o.families.length}</b><span>${L('가정 회원', 'Families')}</span></div>
         <div class="panel stat"><b>${active}</b><span>${L('개인 구독 (상품 기준)', 'Home subscriptions (per product)')}</span></div>
@@ -1049,6 +1403,19 @@
       <div class="panel"><h2>${L('서울 담당 지역', 'Seoul coverage')}</h2>${seoulMap(gu => covered.has('서울특별시 ' + gu) ? 'on' : '', null)}
         <p class="note" style="margin-top:10px">${L('색칠된 구는 담당 선생님이 있어요. 선생님은 GP가 모집해서 지역을 맡겨요.', 'Coloured districts have a counsellor. GP recruits counsellors and gives each one areas.')}</p></div>
       <div class="panel"><h2>${L('상담 선생님', 'Counsellors')} <button class="btn" data-x>${L('선생님 추가', 'Add a counsellor')}</button></h2><table>${counselors.map(c => `<tr><td>${c.name}</td><td>${c.areas.map(a => a.replace('서울특별시 ', '서울 ')).join(', ')}</td></tr>`).join('')}</table></div>`;
+    } else if (tab.startsWith('gpf')) {
+      const sub = tab.slice(4);   // '', classes, inbox, families, teachers, chats, money
+      const item = MENU[1][1].find(([k]) => k === tab) || MENU[1][1][0];
+      body = `<h1>GP FRIENDS <span class="dim" style="font-size:16px;font-weight:400">· ${item[1]}</span></h1>
+      ${gpfFrame('admin', '/admin' + (sub ? '/' + sub : ''), '', 900)}`;
+    } else if (tab === 'usage') {
+      if (arg && arg.startsWith('fam-')) {   // one family's per-child record: ask why first, like other screens with children's information
+        const key = 'usage-' + arg, f = o.families.find(x => x.id === arg.slice(4));
+        if (f && !shown.has(key)) { askWhy(L(`${f.name} 님 가정 이용 기록 (아이별)`, `${f.name} family usage (per child)`), () => { shown.add(key); staff('usage', arg); }); return; }
+      }
+      body = usagePage(o, arg);
+    } else if (tab === 'alimtalk') {
+      body = alimtalkPage(o);
     } else if (tab === 'data') {
       const db = API.raw();
       const rows = [
@@ -1069,6 +1436,12 @@
     bindCommon();
     $app.querySelectorAll('[data-x]').forEach(b => b.onclick = notYet);
     $app.querySelectorAll('[data-assign-q]').forEach(sel => sel.onchange = async () => { await API.assignInquiry(sel.dataset.assignQ, sel.value); toast(L('담당을 바꿨어요', 'Counsellor changed')); staff('consults'); });
+    if (tab === 'alimtalk') bindAlimtalk(o);
+    // clicking the menu item you are already on starts that GP FRIENDS screen again (e.g. back to the chat list)
+    $app.querySelectorAll('.adm-side a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); render(true); } }));
+    // the menu scrolls on its own and keeps its place when a page opens, so the item you clicked stays in view
+    const sd = $app.querySelector('.adm-side');
+    if (sd) { sd.scrollTop = admSideTop; const on = sd.querySelector('a.on'); if (on && (on.offsetTop < sd.scrollTop || on.offsetTop + on.offsetHeight > sd.scrollTop + sd.clientHeight)) sd.scrollTop = on.offsetTop - sd.clientHeight / 2; sd.addEventListener('scroll', () => { admSideTop = sd.scrollTop; }); }
     const cp = document.getElementById('copyDb');
     if (cp) cp.onclick = () => navigator.clipboard?.writeText(JSON.stringify(API.raw(), null, 2)).then(() => toast(L('복사했어요', 'Copied')), () => toast(L('복사할 수 없어요', 'Could not copy')));
   }
@@ -1427,7 +1800,9 @@
   /* ---------- Child login at school: class code → face → picture password ---------- */
   const kidState = { code: '', cls: null, kid: null, tries: [] };
   async function kid() {
-    const box = inner => { $app.innerHTML = `<div class="kidzone"><div class="kidbox">${inner}</div></div>`; };
+    // A small way out for adults in the corner (8 Dec 2026). On a real classroom tablet it would sit behind a teacher-only press-and-hold.
+    const ses = API.session(), back = ses && (ses.role === 'teacher' || ses.role === 'admin') ? [ROLE_HOME[ses.role], ses.role === 'admin' ? L('원장님 화면으로', 'Back to principal') : L('선생님 화면으로', 'Back to teacher')] : ['#/school-login', L('기관·선생님 로그인으로', 'Back to school log-in')];
+    const box = inner => { $app.innerHTML = `<div class="kidzone"><a class="kid-exit" href="${back[0]}">← ${back[1]}</a><div class="kidbox">${inner}</div></div>`; };
     if (!kidState.cls) {
       try { const saved = localStorage.getItem('gpdemo.tabletClass'); if (saved) kidState.cls = await API.findClass(saved); } catch (e) {}
     }
@@ -1436,7 +1811,7 @@
       box(`<span class="teacher-note">${L('선생님이 이 태블릿에서 한 번만 해요 · 예시 코드', 'The teacher does this once on each tablet · example code')} <b>SUN482</b></span>
         <h1>${L('반 코드를 넣어 주세요', 'Type the class code')}</h1>
         <div class="codeinput">${[0, 1, 2, 3, 4, 5].map(i => `<span>${kidState.code[i] || ''}</span>`).join('')}</div>
-        <div class="keys">${keys.map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="wide" data-k="del">⌫ ${L('지우기', 'Delete')}</button><button class="wide" data-k="qr">${L('QR 스캔 (샘플)', 'Scan QR (sample)')}</button><button class="wide" data-k="home">← ${L('정문으로', 'Front door')}</button></div>`);
+        <div class="keys">${keys.map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="wide" data-k="del">⌫ ${L('지우기', 'Delete')}</button><button class="wide" data-k="qr">${L('QR 스캔 (샘플)', 'Scan QR (sample)')}</button></div>`);
       $app.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
         const k = b.dataset.k;
         if (k === 'home') { location.hash = '#/school-login'; return; }
@@ -1482,9 +1857,49 @@
     const open = P.filter(p => kidState.cls.months[p.id]);
     box(`<img src="${face(k.face)}" alt="" style="width:90px;height:90px;border-radius:50%;background:var(--brand-soft)">
       <h1>${L(`안녕, ${k.name}! 무엇을 할까?`, `Hi, ${k.name}! What shall we play?`)}</h1>
-      <div class="kidtiles">${open.map(p => `<a href="#/play/${p.id}?school=${encodeURIComponent(kidState.cls.name + ' · ' + k.name)}">${artBox(p.id)}<b>${p.name}</b></a>`).join('')}</div>
+      <div class="kidtiles">${open.map(p => { const ext = GPFIS_SAMPLE[p.id]; return `<a href="${ext || `#/play/${p.id}?school=${encodeURIComponent(kidState.cls.name + ' · ' + k.name)}`}" ${ext ? 'target="_blank" rel="noopener"' : ''}>${artBox(p.id)}<b>${p.name}</b></a>`; }).join('')}</div>
       <button class="btn ghost" id="done">${L('다 했어요 (다음 친구)', 'All done (next child)')}</button>`);
     document.getElementById('done').onclick = () => { kidState.kid = null; kidState.tries = []; kid(); };
+  }
+
+  /* ---------- 관리자 site (admin.html, 8 Dec 2026) ----------
+     GP staff work on a separate address that no customer page links to (real version: e.g. admin.gpeis.co.kr).
+     Same data as the customer site; its own log-in: GP e-mail, password, then a 6-digit code. Everything opened is logged. */
+  let admStep = 0;
+  function adminLoginPage() {
+    $app.innerHTML = topbar('') + `
+    <main class="wrap"><div class="auth adm-login">
+      <span class="adm-lock">🔒 ${L('GP 직원 전용', 'GP staff only')}</span>
+      ${admStep === 0 ? `
+      <h1>${L('GPEIS 관리자', 'GPEIS admin')}</h1>
+      <p>${L('admin.gpeis.co.kr (예시) · 고객 화면 어디에도 링크가 없는 주소예요.', 'admin.gpeis.co.kr (example) · no customer page links to this address.')}</p>
+      <form id="admF" class="adm-form">
+        <label>${L('GP 이메일', 'GP e-mail')}<input name="em" value="gp-admin@gpeis.co.kr" autocomplete="off"></label>
+        <label>${L('비밀번호', 'Password')}<input name="pw" type="password" value="sample-only" autocomplete="off"></label>
+        <button class="btn primary big" type="submit">${L('다음', 'Next')}</button></form>` : `
+      <h1>${L('2단계 인증', 'Two-step check')}</h1>
+      <p>${L('GP 담당자 휴대폰으로 보낸 6자리 코드를 입력하세요.', 'Type the 6-digit code sent to the staff member\'s phone.')}</p>
+      <form id="admF" class="adm-form">
+        <label>${L('인증 코드', 'Code')}<input name="code" class="adm-code" value="482913" maxlength="6" inputmode="numeric"></label>
+        <button class="btn primary big" type="submit">${L('로그인', 'Log in')}</button>
+        <button class="btn ghost" type="button" id="admBack">${L('← 이메일 다시 입력', '← Back')}</button></form>`}
+      <ul class="adm-notes"><li>${L('카카오·네이버 로그인은 쓰지 않고 GP 계정 + 2단계 인증만 써요.', 'No Kakao or Naver log-in here: GP account plus a two-step code only.')}</li>
+        <li>${L('가족·기관 정보를 열 때마다 누가, 언제, 왜 봤는지 기록돼요.', 'Every time family or school details are opened, who, when and why is recorded.')}</li>
+        <li>${L('같은 데이터를 쓰지만 고객 사이트와 주소·로그인이 따로예요.', 'Same data as the customer site, but a separate address and log-in.')}</li></ul>
+    </div></main>`;
+    document.getElementById('admF').onsubmit = async e => {
+      e.preventDefault();
+      if (admStep === 0) { admStep = 1; adminLoginPage(); return; }
+      e.submitter && (e.submitter.disabled = true);
+      await API.login('staff', 'gp-2fa'); admStep = 0; location.hash = '#/'; render();
+    };
+    const back = document.getElementById('admBack'); if (back) back.onclick = () => { admStep = 0; adminLoginPage(); };
+  }
+  function adminSite(parts) {
+    const s = API.session();
+    if (!s || s.role !== 'staff') return adminLoginPage();
+    if (!parts.length || parts[0] !== 'staff') return staff('');
+    return staff(parts[1], parts[2]);
   }
 
   /* ---------- Router ---------- */
@@ -1496,6 +1911,7 @@
     const s = API.session();
     const need = role => { if (!s || s.role !== role) { location.hash = role === 'parent' ? '#/login' : '#/school-login'; return false; } return true; };
     if (!keepScroll) window.scrollTo(0, 0);
+    if (window.GP_ADMIN) return adminSite(parts);
     if (!parts.length) return home();
     switch (parts[0]) {
       case 'login': return login();
@@ -1503,10 +1919,12 @@
       case 'family': if (!need('parent')) return; return parts[1] ? parentArea(parts[1]) : family();
       case 'play': return play(parts[1], q);
       case 'teacher': if (!need('teacher')) return; return teacher(parts[1], parts[2]);
+      case 'visit-teacher': if (!need('gpfteacher')) return; return visitTeacher();
       case 'admin': if (!need('admin')) return; return admin(parts[1]);
-      case 'staff': if (!need('staff')) return; return staff(parts[1], parts[2]);
+      case 'staff': location.replace('admin.html#/' + parts.join('/')); return;   // the GP staff area lives on the separate admin site
       case 'about': { about(); const t = q.get('p') && document.querySelector('.program.' + q.get('p')); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); return; }
       case 'activities': return activities();
+      case 'friends': return friendsPage(parts[1]);
       case 'app': return appGuide();
       case 'open': return openSoon(q.get('p'));
       case 'programs': return home();   // opens at the top, with the banner (until 11 Nov it slid down to the programme cards)
