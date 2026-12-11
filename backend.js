@@ -2,7 +2,11 @@
    Everything lives in this browser's localStorage ("gpdemo.db"). Each call waits a moment like a real server.
    The real version would be Supabase (accounts + database) and the payment company; the shape of the calls stays similar. */
 (function () {
-  const KEY = 'gpdemo.db', SESSION = 'gpdemo.session';
+  const KEY = 'gpdemo.db';
+  // 11 Dec: the 관리자 site (admin.html) keeps its log-in until 로그아웃, even when the tab is closed and opened again;
+  // the customer site keeps one log-in per tab, so a parent tab and a teacher tab can sit side by side.
+  const ADMIN_SITE = /admin\.html$/.test(location.pathname);
+  const SESSION = ADMIN_SITE ? 'gpdemo.adminSession' : 'gpdemo.session', STORE = ADMIN_SITE ? localStorage : sessionStorage;
   const wait = (ms = 350) => new Promise(r => setTimeout(r, ms));
   const today = () => '2027-03-15'; // the sample pretends it is mid-March 2027, just after launch
   const plusMonth = d => { const x = new Date(d); x.setMonth(x.getMonth() + 1); return x.toISOString().slice(0, 10); };
@@ -29,25 +33,33 @@
 
   function seed() {
     const t = today();
-    const kids = ['서연', '도윤', '하은', '지호', '민준', '수아', '예준', '지우', '서준', '하린', '시우', '유나'];
+    // 해바라기반 12, 별님반 14, 무지개반 10 = 36 seats used (9 Dec: every class has its children, for the 원장 check list)
+    const kids = ['서연', '도윤', '하은', '지호', '민준', '수아', '예준', '지우', '서준', '하린', '시우', '유나',
+      '주원', '아린', '건우', '소율', '은우', '채원', '지안', '로아', '선우', '다인', '이준', '서아', '태오', '나은',
+      '하람', '윤서', '시온', '라희', '도현', '예린', '준서', '가온', '우진', '하율'];
     const faces = ['penny', 'syd', 'ria', 'don', 'gerry', 'wanda', 'coover', 'coover-beekeeper'];
     const pics = ['🍎', '⭐', '🐱', '🚗', '🌈', '🐟', '🌻', '🎈', '🐻'];
     const rnd = (i, n) => (i * 7 + n * 3) % (n + 1);
     let s;
     const students = kids.map((name, i) => ({
-      id: 's' + i, name, face: faces[i % faces.length], classId: i < 12 ? 'c1' : 'c2',
+      id: 's' + i, name, face: faces[i % faces.length], classId: i < 12 ? 'c1' : i < 26 ? 'c2' : 'c3',
+      // 등록: this month (now) and next month (next: done | wait). Two children are deliberately wrong for the check list.
+      reg: { now: i !== 17, next: [3, 9, 20, 30].includes(i) ? 'wait' : 'done' },
+      // this month's stamps (one per open programme): three children are missing one
+      miss: i === 5 ? ['math'] : i === 15 ? ['phonics'] : i === 28 ? ['library'] : [],
       picPass: [pics[i % 9], pics[(i + 3) % 9], pics[(i + 5) % 9]],
       progress: { library: rnd(i, 12), math: rnd(i + 1, 4), phonics: rnd(i + 2, 8) },
       lastPlayed: i % 5 === 3 ? '2주 전' : (i % 3 === 0 ? '오늘' : (i % 3 === 1 ? '어제' : '3일 전'))
     }));
     s = {
-      version: 13,
+      version: 14,
       // Other schools, as GP staff see them in the list (only the first school is filled in for the sample).
       otherSchools: [
-        { id: 'sch2', name: '별빛 영어학원 (분당)', admin: '한실장', products: ['math', 'phonics'], seats: 30, used: 27, status: '이용 중', paid: '입금 완료', to: '2028-02-29' },
-        { id: 'sch3', name: 'GP 송파 지점', admin: '오지점장', products: ['library', 'math', 'phonics'], seats: 80, used: 0, status: '견적 보냄', paid: '입금 전', to: '-' },
-        { id: 'sch4', name: '도토리 어린이집', admin: '윤원장', products: ['library'], seats: 20, used: 12, status: '무료 체험 (3/31까지)', paid: '-', to: '2027-03-31' }
+        { id: 'sch2', name: '별빛 영어학원 (분당)', admin: '한실장', area: '경기도 성남시 분당구', products: ['math', 'phonics'], seats: 30, used: 27, status: '이용 중', paid: '입금 완료', to: '2028-02-29' },
+        { id: 'sch3', name: 'GP 송파 지점', admin: '오지점장', area: '서울특별시 송파구', products: ['library', 'math', 'phonics'], seats: 80, used: 0, status: '견적 보냄', paid: '입금 전', to: '-' },
+        { id: 'sch4', name: '도토리 어린이집', admin: '윤원장', area: '서울특별시 강동구', products: ['library'], seats: 20, used: 12, status: '무료 체험 (3/31까지)', paid: '-', to: '2027-03-31' }
       ],
+      branches: BRANCHES0(),
       // Every time GP staff open a school's or family's details, it is written down here (privacy rule).
       // 교육센터: consultation teachers (to be recruited by GP later) and the areas each one answers for.
       counselors: [
@@ -107,12 +119,12 @@
         }
       },
       school: {
-        id: 'sch1', name: '해바라기 영어유치원', admin: '박원장',
+        id: 'sch1', name: '해바라기 영어유치원', admin: '박원장', area: '서울특별시 송파구',
         licence: { products: ['library', 'math', 'phonics'], seats: 50, used: 36, from: '2027-03-02', to: '2028-02-29', state: 'on' },
         classes: [
           { id: 'c1', name: '해바라기반', teacher: '이선생님', code: 'SUN482', level: 'B', months: { library: 1, math: 1, phonics: 1 } },
-          { id: 'c2', name: '별님반', teacher: '최선생님', code: 'STR915', level: 'A', months: { library: 1, math: 1, phonics: 1 }, count: 14 },
-          { id: 'c3', name: '무지개반', teacher: '정선생님', code: 'RBW307', level: 'C', months: { library: 1, math: 1, phonics: 0 }, count: 10 }
+          { id: 'c2', name: '별님반', teacher: '최선생님', code: 'STR915', level: 'A', months: { library: 1, math: 1, phonics: 1 } },
+          { id: 'c3', name: '무지개반', teacher: '정선생님', code: 'RBW307', level: 'C', months: { library: 1, math: 1, phonics: 0 } }
         ],
         teachers: [
           { id: 't1', name: '이선생님', contact: 'lee.t@example.com', login: 'kakao', status: '사용 중', classes: ['c1'] },
@@ -151,6 +163,7 @@
       const progs = Object.keys(c.months).filter(p => c.months[p] && school.licence.products.includes(p));
       for (let off = 27; off >= 0; off--) {   // off 0 = this morning, so the demo opens with today's records
         if (!weekday(off) || (off && rn(t.id + 'skip' + off, 0, 5) === 0)) continue;
+        if (t.id === 't3' && off < 7) continue;   // 정선생님 has not opened anything this week (shows on the 원장 check list)
         out.push({ d: dayStr(off), t: hm(8, rn(t.id + 'lt' + off, 30, 55)), who: t.id, kind: 'login', cls: c.id });
         const n = off ? rn(t.id + 'n' + off, 1, 3) : rn(t.id + 'n0', 1, 2);
         for (let i = 0; i < n; i++) {
@@ -160,7 +173,7 @@
       }
     });
     school.students.forEach((k, i) => {
-      const c = school.classes.find(x => x.id === k.classId), quiet = k.lastPlayed === '2주 전' ? 15 : 0, first = k.lastPlayed === '오늘' ? 0 : k.lastPlayed === '어제' ? 1 : 3;
+      const c = school.classes.find(x => x.id === k.classId), quiet = k.lastPlayed === '2주 전' || c.id === 'c3' ? (c.id === 'c3' ? 7 : 15) : 0, first = k.lastPlayed === '오늘' ? 0 : k.lastPlayed === '어제' ? 1 : 3;
       const progs = Object.keys(c.months).filter(p => c.months[p]);
       for (let off = 27; off >= Math.max(first, quiet); off--) {
         if (!weekday(off) || (off && rn(k.id + 'k' + off, 0, 9) < 4)) continue;
@@ -172,16 +185,26 @@
     return out.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
   }
 
+  // 지사 (9 Dec 2026): 본사 adds, changes and removes them. Each 지사 looks after its 구 and answers that area itself.
+  // can: approve = may approve new GP FRIENDS teachers, settle = may see GP FRIENDS 정산, notify = may send 알림톡 to its area.
+  function BRANCHES0() {
+    return [
+      { id: 'br1', name: '송파지사', boss: '오지점장', contact: 'songpa@gpeis.co.kr', areas: ['서울특별시 송파구', '서울특별시 강동구'], status: 'on', can: { approve: false, settle: true, notify: true } },
+      { id: 'br2', name: '강남지사', boss: '문지사장', contact: 'gangnam@gpeis.co.kr', areas: ['서울특별시 강남구', '서울특별시 서초구'], status: 'on', can: { approve: false, settle: false, notify: true } },
+      { id: 'br3', name: '마포지사', boss: '(모집 중)', contact: '-', areas: ['서울특별시 마포구', '서울특별시 서대문구'], status: 'ready', can: { approve: false, settle: false, notify: false } },
+      { id: 'br4', name: '경기남부지사', boss: '한실장', contact: 'gyeonggi-s@gpeis.co.kr', areas: ['경기도 성남시 분당구', '경기도 성남시 수정구', '경기도 성남시 중원구', '경기도 용인시 수지구'], status: 'on', can: { approve: false, settle: false, notify: true } },
+      { id: 'br5', name: '제주지사', boss: '(모집 중)', contact: '-', areas: ['제주특별자치도'], status: 'ready', can: { approve: false, settle: false, notify: false } }
+    ];
+  }
   const SEED_NOTICES = [{ id: 'n-seed1', at: '2027-03-12 10:00', title: '교실 태블릿 점검 안내', body: '3월 19일(금) 저녁 8시~9시에 서비스 점검이 있어요. 이 시간에는 교실 태블릿과 수업 자료가 잠시 열리지 않아요.' }];
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && (d.version === 11 || d.version === 12)) {   // keep what was changed before; add the school records
-        d.version = 13; d.school.licence.state = d.school.licence.state || 'on';
-        d.activity = [...(d.activity || []).filter(a => a.live), ...schoolHistory(d.school)].sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
-        d.schoolNotices = d.schoolNotices && d.schoolNotices.length ? d.schoolNotices : SEED_NOTICES.slice(); save(d);
-      }
-      if (d && d.version === 13) return d;
+      // version 13 (8 Dec) → 14 (9 Dec): keep live records and changes; add every class's children, areas and 지사. Anything older starts again.
+      if (d && d.version === 13) { const keep = d; const f = seed(); keep.version = 14; keep.school.students = f.school.students; keep.school.classes.forEach(c => delete c.count);
+        keep.otherSchools = f.otherSchools; keep.school.area = f.school.area; keep.branches = f.branches;
+        keep.activity = [...keep.activity.filter(a => a.live), ...schoolHistory(keep.school)].sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)); save(keep); return keep; }
+      if (d && d.version === 14) { if (!d.branches.some(b => b.id === 'br4')) { d.branches.push(...BRANCHES0().filter(b => b.id === 'br4' || b.id === 'br5')); save(d); } return d; }
     } catch (e) {}
     const d = seed(); save(d); return d;
   }
@@ -190,8 +213,8 @@
   // Two tabs (platform + 관리자 site) share one browser storage: when the other tab saves, pick it up and tell the page.
   window.addEventListener('storage', e => { if (e.key === KEY) { db = load(); window.dispatchEvent(new Event('gpdemo:change')); } });
   let session = null;
-  try { session = JSON.parse(sessionStorage.getItem(SESSION)); } catch (e) {}
-  const setSession = s => { session = s; try { s ? sessionStorage.setItem(SESSION, JSON.stringify(s)) : sessionStorage.removeItem(SESSION); } catch (e) {} };
+  try { session = JSON.parse(STORE.getItem(SESSION)); } catch (e) {}
+  const setSession = s => { session = s; try { s ? STORE.setItem(SESSION, JSON.stringify(s)) : STORE.removeItem(SESSION); } catch (e) {} };
   const fam = () => db.families.kim;
 
   window.API = {
@@ -200,7 +223,7 @@
     reset() { db = seed(); save(db); setSession(null); },
 
     // Accounts. Every social button logs into the same dummy parent; the real site sends the parent to Kakao/Naver/Google.
-    async login(role, via) { await wait(500); setSession({ role, via: via || 'demo' }); if (role === 'teacher') this.track({ who: 't1', kind: 'login', cls: 'c1' }); return session; },
+    async login(role, via, extra) { await wait(500); setSession({ role, via: via || 'demo', ...(extra || {}) }); if (role === 'teacher') this.track({ who: 't1', kind: 'login', cls: 'c1' }); return session; },
     async logout() { await wait(150); setSession(null); },
 
     // Parent
@@ -260,7 +283,7 @@
     async staffOverview() {
       await wait(300);
       const s = db.school, fams = Object.values(db.families);
-      const mine = { id: s.id, name: s.name, admin: s.admin, products: s.licence.products, seats: s.licence.seats, used: s.licence.used, status: s.licence.state === 'paused' ? '이용 멈춤' : '이용 중', paid: '입금 완료', to: s.licence.to };
+      const mine = { id: s.id, name: s.name, admin: s.admin, area: s.area, products: s.licence.products, seats: s.licence.seats, used: s.licence.used, status: s.licence.state === 'paused' ? '이용 멈춤' : '이용 중', paid: '입금 완료', to: s.licence.to };
       return JSON.parse(JSON.stringify({ schools: [mine, ...db.otherSchools], families: fams, log: db.accessLog }));
     },
     async staffOpen(what, why) {
@@ -301,6 +324,12 @@
       await wait(500); const q = db.inquiries.find(x => x.id === id);
       q.status = 'answered'; q.reply = reply; q.replyHow = how; q.replyAt = today(); save(db);
     },
+    // an area like '경기도 성남시 분당구' belongs to a branch that lists it, or lists the whole '경기도'
+    inArea(areas, a) { return !!a && areas.some(x => a === x || a.startsWith(x + ' ')); },
+    branchFor(a) { return JSON.parse(JSON.stringify(db.branches.find(b => b.status !== 'off' && this.inArea(b.areas, a)) || null)); },
+    branches() { return JSON.parse(JSON.stringify(db.branches || [])); },
+    saveBranch(b) { const i = db.branches.findIndex(x => x.id === b.id); if (i >= 0) db.branches[i] = { ...db.branches[i], ...b }; else db.branches.push({ ...b, id: 'br' + Date.now() }); save(db); },
+    removeBranch(id) { db.branches = db.branches.filter(x => x.id !== id); save(db); },
     async allInquiries() { await wait(250); return JSON.parse(JSON.stringify({ items: db.inquiries, counselors: db.counselors })); },
     async assignInquiry(id, cid) { await wait(300); const q = db.inquiries.find(x => x.id === id); q.counselor = cid || null; save(db); }
   };

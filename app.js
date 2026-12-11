@@ -387,7 +387,7 @@
         <div class="panel"><h2>${L('안심할 수 있게', 'Safe by design')}</h2>
           <ul class="gpf-safe"><li>${L('선생님은 서류 확인, 면접·시범 수업, 성범죄·아동학대 경력 조회를 거쳐 GP가 승인해요', 'Every teacher is approved by GP after a document check, an interview and sample lesson, and a criminal-record check')}</li>
           <li>${L('학부모끼리, 선생님과 학부모 사이에 전화번호가 보이지 않아요', 'No phone numbers are shown between parents or to teachers')}</li>
-          <li>${L('반 채팅에는 GP가 항상 함께 있고, 모두 저장돼요', 'GP is in every class chat, and everything is saved')}</li>
+          <li>${L('선생님과 보호자는 직접 채팅하지 않아요. 보호자는 GP와 1:1 채팅으로 이야기해요', 'Teachers and parents do not chat directly. Parents talk to GP in a 1:1 chat')}</li>
           <li>${L('수업 장소 주소는 수업 날에만 담당 선생님에게 보여요', 'The lesson address is shown only to the teacher, only on lesson day')}</li></ul></div>
       </section>
     </main>${foot()}`;
@@ -683,7 +683,7 @@
       </div></div>
       <div class="login-group"><h2>GP FRIENDS <small>${L('GP가 면접·확인 후 승인한 방문 수업 선생님 (프리랜서)', 'freelance home-visit teachers approved by GP after checks')}</small></h2>
       <div class="demo-pick">
-        <button data-role="gpfteacher"><b>${L('GP FRIENDS 방문 선생님으로 보기 (예시)', 'View as GP FRIENDS teacher (example)')}</b><span>${L('Emily 선생님 · 오늘 수업, 출발, 출석, 시간표, 반 채팅, 정산', 'Emily · today, on the way, attendance, timetable, class chat, pay')}</span></button>
+        <button data-role="gpfteacher"><b>${L('GP FRIENDS 방문 선생님으로 보기 (예시)', 'View as GP FRIENDS teacher (example)')}</b><span>${L('Emily 선생님 · 오늘 수업, 출발, 출석, 시간표, 공지, 정산', 'Emily · today, on the way, attendance, timetable, notices, pay')}</span></button>
         <a class="btn" href="#/friends/apply" style="justify-content:center">${L('GP FRIENDS 선생님 지원하기', 'Apply to teach with GP FRIENDS')}</a>
       </div></div>
       <div class="login-group"><h2>GP INSIGHT <small>${L('지역 상담 선생님', 'regional counsellors')}</small></h2>
@@ -759,7 +759,7 @@
       </div>
       <div class="panel gpf-panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <img src="assets/friends/pose2.webp" alt="" style="height:64px">
-        <div style="flex:1;min-width:220px"><b>GP FRIENDS</b><br><span class="dim">${L('우리 동네 소그룹 수업 · 내 신청, 다음 수업, 반 채팅', 'Neighbourhood small groups · my sign-ups, next lesson, class chat')}</span></div>
+        <div style="flex:1;min-width:220px"><b>GP FRIENDS</b><br><span class="dim">${L('우리 동네 소그룹 수업 · 내 신청, 다음 수업, GP 채팅', 'Neighbourhood small groups · my sign-ups, next lesson, class chat')}</span></div>
         <a class="btn" href="#/friends/find">${L('수업 찾기', 'Find a class')}</a><a class="btn primary" href="#/family/friends">${L('내 GP FRIENDS 수업', 'My GP FRIENDS classes')} →</a>
       </div>
     </main>`;
@@ -825,7 +825,7 @@
       ${mine.map(q => inquiryCard(q, true)).join('') || `<p class="dim">${L('아직 남긴 문의가 없어요.', 'No questions yet.')}</p>`}
       <a class="btn primary" href="#/consult" style="justify-self:start">${L('새 상담 문의', 'Ask a new question')}</a>`;
     } else if (tab === 'friends') {
-      body = `<h1>${L('GP FRIENDS 수업', 'GP FRIENDS classes')}</h1><p class="sub">${L('신청 상태, 다음 수업, 반 채팅이에요. 같은 GPEIS 계정이라 따로 로그인하지 않아요.', 'Sign-up status, next lesson and class chat. Same GPEIS account, no second log-in.')}</p>
+      body = `<h1>${L('GP FRIENDS 수업', 'GP FRIENDS classes')}</h1><p class="sub">${L('신청 상태, 다음 수업, GP 채팅이에요. 같은 GPEIS 계정이라 따로 로그인하지 않아요.', 'Sign-up status, next lesson and class chat. Same GPEIS account, no second log-in.')}</p>
       ${gpfFrame('parent', '/p/mine', gpfParentExtra(fam))}`;
     } else if (tab === 'privacy') {
       body = `<h1>${L('개인정보·동의', 'Privacy and consent')}</h1><p class="sub">${L('만 14세 미만 아이의 정보는 부모님 동의가 있어야 저장해요.', 'Information about children under 14 is stored only with a parent\'s consent.')}</p>
@@ -909,6 +909,55 @@
      The licence switch and notices go the other way: GP staff change them, the principal, teachers and tablets see them. ---------- */
   const actLast = (act, who) => { const a = act.find(x => x.who === who); return a ? API.daysAgo(a.d) : null; };   // newest first
   const agoTxt = d => d === null ? L('기록 없음', 'No record') : d === 0 ? L('오늘', 'Today') : d === 1 ? L('어제', 'Yesterday') : d >= 14 ? L('2주 넘게 안 들어옴', 'Not in for 2+ weeks') : L(d + '일 전', d + ' days ago');
+  /* 9 Dec 2026 (boss's meeting): what the 원장 — and GP staff — must see at a glance, per class and per teacher.
+     This week = the last 7 days of records. Stamps = one per programme open in the class this month. */
+  const STAMP = { library: L('책', 'Book'), math: L('수학', 'Math'), phonics: L('리더스', 'Readers') };
+  function schoolChecks(sch, act) {
+    const week = act.filter(a => API.daysAgo(a.d) < 7);
+    const isVideo = a => a.kind === 'material' && (a.how === '교실 화면에 틀기' || /영상/.test(a.mat || ''));
+    const classes = sch.classes.map(c => {
+      const t = sch.teachers.find(x => x.classes.includes(c.id) && x.status === '사용 중');
+      const kids = sch.students.filter(k => k.classId === c.id);
+      const tw = t ? week.filter(a => a.who === t.id) : [];
+      const days = new Set(tw.filter(a => a.kind === 'login').map(a => a.d)).size;
+      const videos = tw.filter(isVideo).length, lessons = tw.filter(a => a.kind === 'lesson' || a.kind === 'material').length;
+      const played = new Set(week.filter(a => a.kind === 'play' && a.cls === c.id).map(a => a.who)).size;
+      const last = t ? actLast(act, t.id) : null;
+      const problem = !t ? L('선생님 없음', 'No teacher') : !days ? L('이번 주 접속 없음 · 면담 필요', 'Not in this week · talk to them') : !videos ? L('이번 주 영상을 안 틀었어요', 'No videos played this week') : '';
+      return { c, t, kids, days, videos, lessons, played, last, problem };
+    });
+    const opens = c => Object.keys(c.months).filter(p => c.months[p] && sch.licence.products.includes(p));
+    const kids = sch.students.map(k => {
+      const c = sch.classes.find(x => x.id === k.classId), need = opens(c), got = need.filter(p => !(k.miss || []).includes(p));
+      const reg = k.reg || { now: true, next: 'done' };
+      const issues = [];
+      if (!reg.now) issues.push(L('이번 달 등록 안 됐는데 수업 중', 'In class without this month\'s registration'));
+      if (reg.next !== 'done') issues.push(L('다음 달 등록 아직', 'Next month not registered yet'));
+      if (got.length < need.length) issues.push(L(`도장 ${got.length}/${need.length} · ${need.filter(p => !got.includes(p)).map(p => STAMP[p]).join(', ')} 없음`, `Stamps ${got.length}/${need.length} · missing ${need.filter(p => !got.includes(p)).map(p => STAMP[p]).join(', ')}`));
+      return { k, c, need, got, reg, issues };
+    });
+    return { classes, kids };
+  }
+  const stampCells = x => x.need.map(p => `<span class="stamp ${x.got.includes(p) ? 'on' : ''}" title="${STAMP[p]}">${x.got.includes(p) ? '✓' : '·'} ${STAMP[p]}</span>`).join('');
+  function checksHtml(sch, act, all) {
+    const { classes, kids } = schoolChecks(sch, act);
+    const badKids = kids.filter(x => x.issues.length), badCls = classes.filter(x => x.problem);
+    const todo = [
+      ...badCls.map(x => `<li class="warn"><b>${esc(x.c.name)} · ${esc(x.t ? x.t.name : '-')}</b> ${x.problem}</li>`),
+      ...badKids.filter(x => !x.reg.now).map(x => `<li class="warn"><b>${esc(x.k.name)} (${esc(x.c.name)})</b> ${L('이번 달 등록이 안 됐는데 수업을 하고 있어요', 'is in class without this month\'s registration')}</li>`),
+      ...badKids.filter(x => x.reg.now && x.reg.next !== 'done').map(x => `<li><b>${esc(x.k.name)} (${esc(x.c.name)})</b> ${L('다음 달 등록이 아직이에요', 'has not registered for next month')}</li>`),
+      ...badKids.filter(x => x.got.length < x.need.length).map(x => `<li><b>${esc(x.k.name)} (${esc(x.c.name)})</b> ${L('이달 도장', 'stamps this month')} ${x.got.length}/${x.need.length} · ${x.need.filter(p => !x.got.includes(p)).map(p => STAMP[p]).join(', ')} ${L('없음', 'missing')}</li>`)
+    ];
+    const rows = all ? kids : badKids;
+    return `<div class="panel chk-todo"><h2>${L('확인할 일', 'To check')} <span class="badge ${todo.length ? 'warn' : 'ok'}">${todo.length}</span></h2>
+      ${todo.length ? `<ul>${todo.join('')}</ul>` : `<p class="dim" style="margin:0">${L('이번 주는 모두 잘 되고 있어요', 'Everything is fine this week')}</p>`}</div>
+    <div class="panel scroll"><h2>${L('반·선생님별 이번 주', 'This week by class and teacher')}</h2><table><tr><th>${L('반 · 반 코드', 'Class · code')}</th><th>${L('선생님', 'Teacher')}</th><th>${L('마지막 접속', 'Last in')}</th><th class="num">${L('접속한 날', 'Days in')}</th><th class="num">${L('영상 틀기', 'Videos played')}</th><th class="num">${L('수업 자료', 'Lessons')}</th><th>${L('태블릿 쓴 아이', 'Children on tablet')}</th><th>${L('상태', 'Status')}</th></tr>
+      ${classes.map(x => `<tr class="${x.problem ? 'row-alert' : ''}"><td>${esc(x.c.name)} <code>${x.c.code}</code></td><td>${esc(x.t ? x.t.name : '-')}</td><td>${agoTxt(x.last)}</td><td class="num">${x.days}/5</td><td class="num">${x.videos}</td><td class="num">${x.lessons}</td><td><div class="prog"><span class="bar"><i style="width:${x.kids.length ? Math.round(x.played / x.kids.length * 100) : 0}%"></i></span>${x.played}/${x.kids.length}</div></td><td>${x.problem ? `<span class="badge warn">${x.problem}</span>` : `<span class="badge ok">${L('잘 하고 있어요', 'Going well')}</span>`}</td></tr>`).join('')}</table>
+      <p class="note" style="margin-top:8px">${L('반 코드로 들어온 교실 화면·태블릿 기록이에요. "영상 틀기"는 선생님이 교실 화면에 수업 영상을 튼 횟수예요.', 'Records from classroom screens and tablets that log in with the class code. "Videos played" counts lesson videos the teacher played on the classroom screen.')}</p></div>
+    <div class="panel scroll"><h2>${all ? L('원생 전체 · 등록과 이달 도장', 'All children · registration and stamps') : L('확인이 필요한 원생', 'Children to check')} <a class="dim" style="font-size:13px;font-weight:400;margin-left:8px" href="${all ? '#/admin' : '#/admin/check'}">${all ? L('← 확인할 것만', '← Only those to check') : L('원생 전체 보기 →', 'See every child →')}</a></h2>
+      <table><tr><th>${L('이름', 'Name')}</th><th>${L('반', 'Class')}</th><th>${L('이번 달 등록', 'This month')}</th><th>${L('다음 달 등록', 'Next month')}</th><th>${L('이달 도장', 'Stamps this month')}</th><th>${L('마지막 접속', 'Last played')}</th></tr>
+      ${rows.map(x => `<tr class="${x.reg.now ? '' : 'row-alert'}"><td><img class="mini-face" src="${face(x.k.face)}" alt="">${esc(x.k.name)}</td><td>${esc(x.c.name)}</td><td>${x.reg.now ? `<span class="badge ok">${L('등록', 'Registered')}</span>` : `<span class="badge warn">${L('안 됨', 'Not registered')}</span>`}</td><td>${x.reg.next === 'done' ? `<span class="badge ok">${L('등록', 'Registered')}</span>` : `<span class="badge warn">${L('아직', 'Not yet')}</span>`}</td><td>${stampCells(x)}</td><td>${agoTxt(actLast(act, x.k.id))}</td></tr>`).join('') || `<tr><td class="dim">${L('없어요', 'None')}</td></tr>`}</table></div>`;
+  }
   const noticeSeen = () => { try { return JSON.parse(sessionStorage.getItem('gpdemo.noticeSeen')) || []; } catch (e) { return []; } };
   function schoolBanner(sch) {
     const off = sch.licence.state === 'paused';
@@ -987,7 +1036,7 @@
     const sch = await API.school();
     const Lc = sch.licence;
     const count = c => c.count != null ? c.count : sch.students.filter(s => s.classId === c.id).length;
-    const TABS = [['', L('한눈에 보기', 'Overview')], ['classes', L('반', 'Classes')], ['teachers', L('선생님', 'Teachers')], ['students', L('원생', 'Children')], ['schedule', L('시간표', 'Timetable')], ['billing', L('이용권 · 청구서', 'Licence and invoices')]];
+    const TABS = [['', L('한눈에 보기', 'Overview')], ['check', L('원생 점검표', 'Children check')], ['classes', L('반', 'Classes')], ['teachers', L('선생님', 'Teachers')], ['students', L('원생', 'Children')], ['schedule', L('시간표', 'Timetable')], ['billing', L('이용권 · 청구서', 'Licence and invoices')]];
     const side = `<aside class="side"><div class="who"><b>${sch.admin}</b>${sch.name}</div>
       ${TABS.map(([k, n]) => `<a href="#/admin${k ? '/' + k : ''}" class="${k === tab ? 'on' : ''}">${n}</a>`).join('')}</aside>`;
     const pname = id => prod(id).name.replace('GB Magic ', '');
@@ -999,8 +1048,11 @@
         <div class="panel stat"><b>${Lc.used}<small class="dim">/${Lc.seats}</small></b><span>${L('사용 중인 자리', 'Seats used')}</span></div>
         <div class="panel stat"><b>${Lc.products.length}</b><span>${L('이용 상품', 'Products')}</span></div>
       </div>
-      <div class="panel scroll"><h2>${L('반별 이번 주', 'This week by class')}</h2><table><tr><th>${L('반', 'Class')}</th><th>${L('선생님', 'Teacher')}</th><th class="num">${L('원생', 'Children')}</th>${P.map(p => `<th>${p.name}</th>`).join('')}</tr>
+      ${checksHtml(sch, API.activity(), false)}
+      <div class="panel scroll"><h2>${L('반별 진도', 'Progress by class')}</h2><table><tr><th>${L('반', 'Class')}</th><th>${L('선생님', 'Teacher')}</th><th class="num">${L('원생', 'Children')}</th>${P.map(p => `<th>${p.name}</th>`).join('')}</tr>
       ${sch.classes.map((c, i) => `<tr><td>${esc(c.name)}</td><td>${esc(dv(c.teacher))}</td><td class="num">${count(c)}</td>${P.map((p, j) => c.months[p.id] ? `<td><div class="prog"><span class="bar ${art(p.id)}"><i style="width:${[58, 41, 33][(i + j) % 3]}%"></i></span>${[58, 41, 33][(i + j) % 3]}%</div></td>` : `<td class="dim">${L('닫힘', 'Closed')}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    } else if (tab === 'check') {
+      body = `<h1>${L('원생 점검표', 'Children check')}</h1><p class="sub">${L('반마다 선생님이 자료를 쓰고 있는지, 아이마다 등록과 이달 도장이 다 됐는지 한눈에 봐요.', 'Whether each class\'s teacher is using the materials, and whether each child is registered and has this month\'s stamps.')}</p>${checksHtml(sch, API.activity(), true)}`;
     } else if (tab === 'classes') {
       body = `<h1>${L('반', 'Classes')}</h1><p class="sub">${L('반마다 선생님, 레벨, 열어 줄 상품을 정해요.', 'Each class gets a teacher, a level and the products to open.')}</p>
       <div class="panel scroll"><table><tr><th>${L('반', 'Class')}</th><th>${L('선생님', 'Teacher')}</th><th>${L('레벨', 'Level')}</th><th>${L('반 코드', 'Class code')}</th>${P.map(p => `<th>${p.name}<br><span class="dim">${L('3월 열기', 'March open')}</span></th>`).join('')}</tr>
@@ -1271,7 +1323,7 @@
     ['O-16', 'online', '기관', '이용권 만료 예정', '끝나기 30일 전'], ['O-17', 'online', '상담 선생님', '새 상담 배정', '문의가 배정됐을 때'],
     ['F-01', 'gpf', '학부모', '신청 접수', '신청했을 때'], ['F-02', 'gpf', '학부모', '반에 배정', '반에 들어갔을 때'], ['F-03', 'gpf', '학부모', '수업 확정 + 입금 안내', '반이 확정됐을 때'],
     ['F-04', 'gpf', '학부모', '입금 확인', '입금 확인 후'], ['F-05', 'gpf', '학부모', '수업 전날', '수업 하루 전'], ['F-06', 'gpf', '학부모', '선생님 출발', '선생님이 출발을 누를 때'],
-    ['F-07', 'gpf', '학부모', '수업 끝', '수업 기록을 보낼 때'], ['F-08', 'gpf', '학부모·선생님', '새 채팅', '새 반 채팅 (링크만)'], ['F-09', 'gpf', '학부모', '취소·합반', '최소 인원이 안 모였을 때'],
+    ['F-07', 'gpf', '학부모', '수업 끝', '수업 기록을 보낼 때'], ['F-08', 'gpf', '학부모', 'GP 채팅 답변', 'GP가 채팅에 답할 때 (링크만)'], ['F-09', 'gpf', '학부모', '취소·합반', '최소 인원이 안 모였을 때'],
     ['F-10', 'gpf', '선생님', '지원 접수', '지원했을 때'], ['F-11', 'gpf', '선생님', '승인', '승인됐을 때'], ['F-12', 'gpf', '선생님', '반 배정', '반을 맡았을 때'], ['F-13', 'gpf', '선생님', '수업 전날', '수업 하루 전'],
     ['N-01', 'notice', L('고른 사람', 'Chosen group'), '운영 안내', L('GP가 직접 보낼 때 (정보만)', 'Sent by GP (information only)')], ['N-02', 'notice', L('한 반', 'One class'), 'GP FRIENDS 반 공지', L('한 반의 학부모·선생님에게', 'To one class')]
   ];
@@ -1310,7 +1362,7 @@
           <form id="atF" class="adm-form at-form">
             <label>${L('받는 사람', 'To')}<select name="to">${targets.map(([v, n, c]) => `<option value="${v}">${esc(n)} · ${c}${L('명', '')}</option>`).join('')}</select></label>
             <label>${L('제목', 'Title')}<input name="title" value="${L('3월 1일 공휴일 휴강', 'No lessons on 1 March (holiday)')}"></label>
-            <label>${L('내용', 'Message')}<textarea name="body" rows="3">${L('3월 1일(월)은 공휴일이라 수업이 없어요. 보강 날짜는 반 채팅으로 알려드릴게요.', 'There are no lessons on Monday 1 March (holiday). We will share the make-up date in the class chat.')}</textarea></label>
+            <label>${L('내용', 'Message')}<textarea name="body" rows="3">${L('3월 1일(월)은 공휴일이라 수업이 없어요. 보강 날짜는 GP 채팅과 공지로 알려드릴게요.', 'There are no lessons on Monday 1 March (holiday). We will share the make-up date in the class chat.')}</textarea></label>
             <div class="at-prev"><div class="at-head">${L('알림톡 도착', 'KakaoTalk notice')}</div><div class="at-body" id="atPrev"></div></div>
             <p class="note" id="atCount" style="margin:0"></p>
             <button class="btn primary big" type="submit">${L('보내기 (샘플: 실제로 보내지 않음)', 'Send (sample: nothing is sent)')}</button>
@@ -1350,25 +1402,137 @@
 
   const shown = new Set();
   let admSideTop = 0;
+  /* ---------- 지사 관리자 (9 Dec 2026): too many areas for 본사 alone, so each 지사 looks after its own 구 ---------- */
+  const CAN = [['approve', L('새 선생님 승인', 'Approve new teachers')], ['settle', L('GP FRIENDS 정산 보기', 'See GP FRIENDS settlement')], ['notify', L('알림톡 보내기 (우리 지역)', 'Send KakaoTalk notices (own area)')]];
+  const BR_ST = { on: [L('운영 중', 'Running'), 'ok'], ready: [L('준비 중', 'Getting ready'), 'muted'], off: [L('멈춤', 'Stopped'), 'warn'] };
+  const shortArea = a => a.replace(/^서울특별시 /, '').replace(/^(\S+?)(특별자치시|특별자치도|광역시|특별시|통합특별시)$/, '$1 전체').replace(/^(\S+도)$/, '$1 전체');
+  // A 지사 holds whole 시·군·구 (the 256 units in regions.js); in a small or new region it can hold a whole 시/도 at first.
+  const areaChips = areas => { const by = {}; areas.forEach(a => { const s = a.split(' ')[0]; (by[s] = by[s] || []).push(a === s ? L('전체', 'all') : a.slice(s.length + 1)); }); return Object.entries(by).map(([s, gs]) => `<span class="dim" style="font-size:12px">${s.replace(/(특별자치시|특별자치도|광역시|특별시|통합특별시)$/, '')}</span> ${gs.join(', ')}`).join('<br>'); };
+  const unitsOf = s => (R.gu[s] || []).length ? R.gu[s].map(g => s + ' ' + g) : [s];
+  async function branchSummary(o, gWait) {
+    const { items } = await API.allInquiries();
+    const bs = API.branches(), has = (b, a) => API.inArea(b.areas, a), who = q => bs.find(b => b.status === 'on' && has(b, q.sido + ' ' + q.gu));
+    return `<div class="panel scroll"><h2>${L('지사별', 'By branch')} <a class="dim" style="font-size:13px;font-weight:400;margin-left:8px" href="#/staff/branches">${L('지사 관리자 →', 'Branch admins →')}</a></h2><table><tr><th>${L('지사', 'Branch')}</th><th>${L('맡은 구', 'Districts')}</th><th class="num">${L('기관', 'Schools')}</th><th class="num">${L('기다리는 문의', 'Inquiries waiting')}</th><th class="num">${L('기다리는 GP FRIENDS 채팅', 'GP FRIENDS chats waiting')}</th><th>${L('상태', 'Status')}</th></tr>
+      ${bs.map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${areaChips(b.areas)}</td><td class="num">${o.schools.filter(x => has(b, x.area)).length}</td><td class="num">${items.filter(q => q.status === 'new' && has(b, q.sido + ' ' + q.gu)).length}</td><td class="num">${has(b, '서울특별시 송파구') ? gWait : 0}</td><td><span class="badge ${BR_ST[b.status][1]}">${BR_ST[b.status][0]}</span></td></tr>`).join('')}
+      <tr><td><b>${L('본사 직접', 'Head office')}</b></td><td class="dim">${L('지사가 없는 지역', 'Areas with no branch')}</td><td class="num">${o.schools.filter(x => !bs.some(b => b.status === 'on' && has(b, x.area))).length}</td><td class="num">${items.filter(q => q.status === 'new' && !who(q)).length}</td><td class="num">-</td><td></td></tr></table></div>`;
+  }
+  function branchesPage(o) {
+    const bs = API.branches();
+    return `<h1>${L('지사 관리자', 'Branch admins')}</h1><p class="sub">${L('지역이 많아서 구마다 지사가 맡아요. 지사는 자기 구의 기관·문의·GP FRIENDS를 직접 관리하고, 본사는 여기서 모두 보고 지사를 더하고, 바꾸고, 지워요.', 'There are too many areas for head office alone, so each branch looks after its districts: schools, inquiries and GP FRIENDS. Head office sees everything here and adds, changes or removes branches.')}</p>
+    <div class="panel scroll"><h2>${L('지사', 'Branches')} ${bs.length} <button class="btn primary" id="brAdd" style="margin-left:8px">+ ${L('지사 추가', 'Add a branch')}</button></h2>
+      <table><tr><th>${L('지사', 'Branch')}</th><th>${L('지사장 · 연락처', 'Manager · contact')}</th><th>${L('맡은 구', 'Districts')}</th><th>${L('할 수 있는 일', 'Can do')}</th><th>${L('상태', 'Status')}</th><th></th></tr>
+      ${bs.map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.boss)}<br><span class="dim" style="font-size:12px">${esc(b.contact)}</span></td><td style="font-size:13px;line-height:1.6">${areaChips(b.areas)}</td>
+        <td style="font-size:12.5px">${CAN.map(([k, n]) => `<div>${b.can[k] ? '✓' : '<span class="dim">✕</span>'} ${b.can[k] ? n : `<span class="dim">${n}</span>`}</div>`).join('')}</td>
+        <td><span class="badge ${BR_ST[b.status][1]}">${BR_ST[b.status][0]}</span></td><td style="white-space:nowrap"><button class="btn" data-br-edit="${b.id}">${L('바꾸기', 'Change')}</button> <button class="btn ghost" data-br-del="${b.id}">${L('지우기', 'Remove')}</button></td></tr>`).join('')}</table></div>
+    <div class="panel scroll"><h2>${L('전국 · 시/도별로 지사가 맡은 곳', 'All of Korea · coverage by city and province')}</h2><table><tr><th>${L('시/도', 'City / province')}</th><th>${L('지사', 'Branches')}</th><th>${L('지사가 맡은 시·군·구', 'Districts with a branch')}</th></tr>
+      ${R.sido.map(s => { const u = unitsOf(s), on = bs.filter(b => b.status !== 'off' && u.some(a => API.inArea(b.areas, a))), n = u.filter(a => on.some(b => API.inArea(b.areas, a))).length;
+        return `<tr><td>${s}</td><td>${on.map(b => `${esc(b.name)}${b.status === 'ready' ? ` <span class="dim">(${L('준비 중', 'getting ready')})</span>` : ''}`).join(', ') || `<span class="dim">${L('없음 · 본사가 직접', 'None · head office')}</span>`}</td><td><div class="prog"><span class="bar"><i style="width:${Math.round(n / u.length * 100)}%"></i></span>${n}/${u.length}</div></td></tr>`; }).join('')}</table>
+      <p class="note" style="margin-top:10px">${L('시·군·구 하나는 지사 하나만 맡아요. 지사가 없는 곳의 문의와 신청은 본사가 직접 받아요.', 'Each district belongs to one branch only. Inquiries and sign-ups from places with no branch come to head office.')}</p></div>
+    <div class="panel"><h2>${L('본사만 하는 일', 'Head office only')}</h2><p style="margin:0;line-height:1.8">${L('가격 정하기 · 가정 회원과 결제·환불 · 데이터 보기 · 열람 기록 · 지사 추가·변경·삭제. 새 선생님 승인, 정산, 알림톡은 지사마다 켜고 끌 수 있어요.', 'Setting prices · home families, payments and refunds · data · access log · adding, changing and removing branches. Approving teachers, settlement and KakaoTalk notices can be switched on or off per branch.')}</p></div>`;
+  }
+  function branchForm(b) {
+    const others = API.branches().filter(x => x.id !== (b && b.id));
+    const sel = new Set(b ? b.areas : []);
+    modal(`<h2>${b ? L('지사 바꾸기', 'Change branch') : L('지사 추가', 'Add a branch')}</h2>
+      <form id="brF" class="adm-form" style="max-width:none">
+        <label>${L('지사 이름', 'Branch name')}<input name="name" value="${esc(b ? b.name : '')}" placeholder="${L('예: 노원지사', 'e.g. 노원지사')}" required></label>
+        <label>${L('지사장', 'Manager')}<input name="boss" value="${esc(b ? b.boss : '')}"></label>
+        <label>${L('로그인 이메일', 'Log-in e-mail')}<input name="contact" value="${esc(b ? b.contact : '')}" placeholder="nowon@gpeis.co.kr"></label>
+        <label>${L('상태', 'Status')}<select name="status">${Object.entries(BR_ST).map(([k, v]) => `<option value="${k}" ${b && b.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
+        <div><b style="font-size:13px">${L('맡을 지역', 'Areas')}</b> <span class="dim" style="font-size:12px">${L('시/도를 고르고 시·군·구를 눌러요 · 줄무늬 = 다른 지사가 맡은 곳 (고를 수 없어요)', 'Pick a city/province, then tap districts · striped = another branch has it (cannot pick)')}</span>
+          <div class="form-row" style="margin:6px 0"><select id="brSido">${R.sido.map(s => `<option>${s}</option>`).join('')}</select><button type="button" class="btn" id="brAll"></button></div>
+          <div id="brMap"></div><div id="brPicked" style="margin-top:8px;font-size:13px;line-height:1.7"></div></div>
+        <div>${CAN.map(([k, n]) => `<label class="switch" style="display:flex;gap:6px;margin:4px 0"><input type="checkbox" name="can-${k}" ${b && b.can[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+        <div class="err" id="brErr" style="color:var(--warn)"></div>
+        <div class="form-row"><button class="btn primary" type="submit">${L('저장', 'Save')}</button><button class="btn ghost" type="button" id="brNo">${L('취소', 'Cancel')}</button></div></form>`);
+    const taken = a => others.some(x => x.status !== 'off' && (API.inArea(x.areas, a) || x.areas.some(y => y.startsWith(a + ' '))));
+    const sidoSel = document.getElementById('brSido');
+    if (b && b.areas.length) sidoSel.value = b.areas[0].split(' ')[0];
+    const draw = () => {
+      const s = sidoSel.value, whole = sel.has(s), units = unitsOf(s);
+      const cls = g => { const a = s + ' ' + g; return (whole || sel.has(a) ? 'picked' : '') + (taken(a) ? ' taken' : ''); };
+      document.getElementById('brMap').innerHTML = !(R.gu[s] || []).length ? `<p class="dim" style="margin:4px 0">${L('시·군·구가 없는 곳이라 "전체"로 맡아요.', 'No districts here: it is taken as a whole.')}</p>` : s === '서울특별시' ? seoulMap(cls, null) : R.tiles[s] ? areaMap(s, cls, null) : `<div class="chips">${R.gu[s].map(g => `<button type="button" class="tile-gu ${cls(g)}" data-gu="${g}">${g}</button>`).join('')}</div>`;
+      const allBtn = document.getElementById('brAll');
+      allBtn.textContent = whole ? L(`${s} 전체 빼기`, `Remove all of ${s}`) : L(`${s} 전체 맡기`, `Take all of ${s}`);
+      allBtn.disabled = !whole && taken(s);
+      document.querySelectorAll('#brMap [data-gu]').forEach(t => t.onclick = () => {
+        const a = s + ' ' + t.dataset.gu; if (taken(a)) { toast(L('다른 지사가 맡은 곳이에요', 'Another branch has this area')); return; }
+        if (whole) { sel.delete(s); units.forEach(u => u !== a && sel.add(u)); } else sel.has(a) ? sel.delete(a) : sel.add(a);
+        draw();
+      });
+      document.getElementById('brPicked').innerHTML = sel.size ? areaChips([...sel]) : `<span class="dim">${L('아직 고른 지역이 없어요', 'No areas picked yet')}</span>`;
+    };
+    sidoSel.onchange = draw;
+    document.getElementById('brAll').onclick = () => { const s = sidoSel.value; if (sel.has(s)) sel.delete(s); else { [...sel].forEach(a => a.startsWith(s + ' ') && sel.delete(a)); sel.add(s); } draw(); };
+    draw();
+    document.getElementById('brNo').onclick = closeModal;
+    document.getElementById('brF').onsubmit = e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const areas = [...sel];
+      if (!fd.get('name').trim() || !areas.length) { document.getElementById('brErr').textContent = L('이름과 맡을 구를 하나 이상 골라 주세요.', 'Give a name and pick at least one district.'); return; }
+      API.saveBranch({ id: b && b.id, name: fd.get('name').trim(), boss: fd.get('boss').trim() || '-', contact: fd.get('contact').trim() || '-', status: fd.get('status'), areas, can: Object.fromEntries(CAN.map(([k]) => [k, !!fd.get('can-' + k)])) });
+      closeModal(); toast(L('저장했어요', 'Saved')); staff('branches');
+    };
+  }
+  function bindBranches() {
+    const add = document.getElementById('brAdd'); if (add) add.onclick = () => branchForm(null);
+    $app.querySelectorAll('[data-br-edit]').forEach(x => x.onclick = () => branchForm(API.branches().find(b => b.id === x.dataset.brEdit)));
+    $app.querySelectorAll('[data-br-del]').forEach(x => x.onclick = () => {
+      const b = API.branches().find(y => y.id === x.dataset.brDel);
+      modal(`<h2>${L(`${esc(b.name)}를 지울까요?`, `Remove ${esc(b.name)}?`)}</h2><p style="margin:0">${L('지사 관리자는 더 이상 로그인할 수 없고, 이 지역의 문의와 신청은 본사로 와요. 기관·가정·반 기록은 그대로 남아요.', 'The branch admin can no longer log in, and this area\'s inquiries and sign-ups come to head office. School, family and class records stay.')}</p>
+        <button class="btn primary big" id="yes">${L('지우기', 'Remove')}</button><button class="btn ghost" id="no">${L('취소', 'Cancel')}</button>`);
+      document.getElementById('no').onclick = closeModal;
+      document.getElementById('yes').onclick = () => { API.removeBranch(b.id); closeModal(); toast(L('지웠어요', 'Removed')); staff('branches'); };
+    });
+  }
   async function staff(tab = '', arg) {
     const o = await API.staffOverview();
     if (tab === 'friends') tab = 'gpf';   // older link
+    // 지사 관리자 (9 Dec 2026): same site, but only its own 구 and only what 본사 lets it do.
+    const ses = API.session() || {}, br = ses.branch ? API.branches().find(b => b.id === ses.branch) : null;
+    // a 지사 that 본사 removed or stopped is logged out at once (never falls back to 본사 view)
+    if (ses.branch && (!br || br.status !== 'on')) { await API.logout(); toast(L('이 지사 계정은 지금 쓸 수 없어요', 'This branch account is not active')); return adminLoginPage(); }
+    const mine = area => !br || API.inArea(br.areas, area);
+    if (br) { o.schools = o.schools.filter(x => mine(x.area)); }
     // One menu in three sections (8 Dec 2026). GP FRIENDS pages show the GP FRIENDS admin screens without their own menu.
     const g = gpfDb();
     const gpfNew = g ? g.requests.filter(r => r.status === 'new').length : 0, gpfWait = g ? g.teachers.filter(t => t.status === 'pending').length : 0;
     const MENU = [
       [L('온라인 프로그램', 'Online programmes'), [['', L('한눈에 보기', 'Overview')], ['usage', L('이용 기록', 'Usage')], ['schools', L('기관', 'Schools')], ['families', L('가정 회원', 'Families')], ['payments', L('결제', 'Payments')], ['consults', L('GP INSIGHT 문의', 'GP INSIGHT inquiries')]]],
-      ['GP FRIENDS', [['gpf', L('오늘', 'Today')], ['gpf-classes', L('반 관리', 'Classes')], ['gpf-inbox', L('신청함', 'Sign-ups'), gpfNew], ['gpf-families', L('학부모·아이', 'Families')], ['gpf-teachers', L('선생님', 'Teachers'), gpfWait], ['gpf-chats', L('문의함', 'Chats')], ['gpf-money', L('정산', 'Settlement')]]],
+      ['GP FRIENDS', [['gpf', L('오늘', 'Today')], ['gpf-classes', L('반 관리', 'Classes')], ['gpf-inbox', L('신청함', 'Sign-ups'), gpfNew], ['gpf-families', L('학부모·아이', 'Families')], ['gpf-teachers', L('선생님', 'Teachers'), gpfWait], ['gpf-chats', L('GP 채팅', 'GP chat')], ['gpf-board', L('공지사항', 'Notices')], ['gpf-money', L('정산', 'Settlement')]]],
       [L('공통', 'Shared'), [['alimtalk', L('알림톡', 'KakaoTalk notices')], ['log', L('열람 기록', 'Access log')], ['data', L('데이터 보기', 'Data')]]]
     ];
+    if (br) {   // 본사 keeps 가정 회원·결제·이용 기록·열람 기록·데이터·지사 관리; 정산 and 알림톡 only if 본사 allows
+      MENU[0][1] = MENU[0][1].filter(([k]) => ['', 'schools', 'consults'].includes(k));
+      MENU[1][1] = MENU[1][1].filter(([k]) => k !== 'gpf-money' || br.can.settle);
+      MENU[2][1] = MENU[2][1].filter(([k]) => k === 'alimtalk' && br.can.notify);
+      if (!MENU[2][1].length) MENU.pop();
+      const ok = MENU.flatMap(([, items]) => items.map(([k]) => k));
+      if (tab && !ok.includes(tab) && !(tab === 'school' && o.schools.some(x => x.id === arg))) tab = '';
+    } else MENU[2][1].push(['branches', L('지사 관리자', 'Branch admins')]);
     const isOn = k => k === tab || (k === 'schools' && tab === 'school') || (k === 'families' && tab === 'family');
-    const side = `<aside class="side adm-side"><div class="who"><b>${L('GP 본사', 'GP head office')}</b>${L('관리자 · 2단계 로그인', 'Admin · two-step log-in')}</div>
+    const side = `<aside class="side adm-side"><div class="who">${br ? `<b>${esc(br.name)}</b>${br.areas.map(shortArea).join(' · ')} · ${L('지사 관리자', 'branch admin')}` : `<b>${L('GP 본사', 'GP head office')}</b>${L('관리자 · 2단계 로그인', 'Admin · two-step log-in')}`}</div>
       ${MENU.map(([h, items]) => `<div class="side-h">${h}</div>${items.map(([k, n, b]) => `<a href="#/staff${k ? '/' + k : ''}" class="${isOn(k) ? 'on' : ''}">${n}${b ? ` <span class="badge warn">${b}</span>` : ''}</a>`).join('')}`).join('')}</aside>`;
     const allReceipts = o.families.flatMap(f => f.receipts.map(r => ({ ...r, fam: f.name, famId: f.id })));
     const pname = id => prod(id).name.replace('GB Magic ', '');
     const famSubs = f => [...P, prod('gpfis')].filter(p => f.subs[p.id]).map(p => `<span class="chip ${p.id}">${pname(p.id)}${f.subs[p.id].status === 'cancelled' ? L(' (해지 예약)', ' (cancelled)') : ''}</span>`).join(' ') || `<span class="dim">${L('없음', 'None')}</span>`;
     let body = '';
-    if (!tab) {
+    const gq = g ? g.gpchat || {} : {}, gWait = Object.keys(gq).filter(id => { const m = gq[id].slice(-1)[0]; return m && m.by !== 'gp'; }).length;
+    const inSongpa = !br || API.inArea(br.areas, '서울특별시 송파구');   // sample GP FRIENDS data is all in 송파구
+    if (!tab && br) {
+      const { items } = await API.allInquiries(), myQ = items.filter(q => mine(q.sido + ' ' + q.gu));
+      body = `<h1>${esc(br.name)} ${L('한눈에 보기', 'overview')}</h1><p class="sub">${br.areas.join(' · ')} · ${L('지사장', 'manager')} ${esc(br.boss)}</p>
+      <div class="grid3">
+        <a class="panel stat" href="#/staff/consults"><b>${myQ.filter(q => q.status === 'new').length}</b><span>${L('답을 기다리는 GP INSIGHT 문의', 'GP INSIGHT inquiries waiting')}</span></a>
+        <a class="panel stat" href="#/staff/gpf-chats"><b>${inSongpa ? gWait : 0}</b><span>${L('답을 기다리는 GP FRIENDS 채팅', 'GP FRIENDS chats waiting')}</span></a>
+        <a class="panel stat" href="#/staff/gpf-inbox"><b>${inSongpa ? gpfNew : 0}</b><span>${L('GP FRIENDS 새 신청', 'New GP FRIENDS sign-ups')}</span></a>
+        <a class="panel stat" href="#/staff/schools"><b>${o.schools.length}</b><span>${L('우리 지역 기관', 'Schools in our area')}</span></a>
+        <a class="panel stat" href="#/staff/gpf-teachers"><b>${inSongpa && g ? g.teachers.filter(t => t.status === 'active').length : 0}</b><span>${L('우리 지역 GP FRIENDS 선생님', 'GP FRIENDS teachers here')}</span></a>
+      </div>
+      <div class="panel"><h2>${L('지사가 할 수 있는 일', 'What this branch can do')}</h2><p style="margin:0;line-height:1.8">${L('우리 구의 기관, GP INSIGHT 문의, GP FRIENDS 반·신청·학부모·선생님·GP 채팅·공지를 직접 맡아요.', 'Look after our districts\' schools, GP INSIGHT inquiries, and GP FRIENDS classes, sign-ups, families, teachers, GP chat and notices.')}
+        ${br.can.approve ? '' : `<br><span class="dim">${L('새 선생님 승인은 본사가 해요.', 'New teachers are approved by head office.')}</span>`}${br.can.settle ? '' : `<br><span class="dim">${L('정산은 본사가 해요.', 'Settlement is done by head office.')}</span>`}
+        <br><span class="dim">${L('가정 회원·결제·데이터·지사 관리는 본사만 봐요.', 'Home families, payments, data and branch management are head office only.')}</span></p></div>`;
+    } else if (!tab) {
       const active = o.families.reduce((a, f) => a + Object.values(f.subs).filter(s => s.status === 'active').length, 0);
       body = `<h1>${L('온라인 프로그램 한눈에 보기', 'Online programmes overview')}</h1><p class="sub">${L('2027년 3월 · 샘플 숫자', 'March 2027 · sample numbers')}</p>
       <div class="grid3">
@@ -1382,7 +1546,8 @@
       <div class="panel"><h2>${L('할 일', 'To do')}</h2><table>
         ${o.schools.filter(s => s.paid === '입금 전').map(s => `<tr><td>${s.name}</td><td>${L('견적 보냄 · 입금 확인 후 이용권 켜기', 'Quote sent · switch the licence on when paid')}</td></tr>`).join('')}
         ${o.schools.filter(s => s.status.startsWith('무료')).map(s => `<tr><td>${s.name}</td><td>${dv(s.status)} · ${L('구매 안내 연락', 'contact about buying')}</td></tr>`).join('')}
-        ${o.families.filter(f => Object.values(f.subs).some(x => x.status === 'cancelled')).map(f => `<tr><td>${f.name}</td><td>${L('해지 예약 · 이유 확인 (선택)', 'Cancelled · ask why (optional)')}</td></tr>`).join('')}</table></div>`;
+        ${o.families.filter(f => Object.values(f.subs).some(x => x.status === 'cancelled')).map(f => `<tr><td>${f.name}</td><td>${L('해지 예약 · 이유 확인 (선택)', 'Cancelled · ask why (optional)')}</td></tr>`).join('')}</table></div>
+      ${await branchSummary(o, gWait)}`;
     } else if (tab === 'schools') {
       body = `<h1>${L('기관', 'Schools')}</h1><p class="sub">${L('기관을 만들고, 이용권(상품·자리·기간)을 켜고, 입금을 확인해요.', 'Create schools, switch licences on (products, seats, period) and check payments.')}</p>
       <div class="panel scroll"><table><tr><th>${L('기관', 'School')}</th><th>${L('담당', 'Contact')}</th><th>${L('상품', 'Products')}</th><th class="num">${L('자리', 'Seats')}</th><th>${L('상태', 'Status')}</th><th>${L('입금', 'Payment')}</th><th>${L('이용 끝', 'Ends')}</th></tr>
@@ -1400,6 +1565,7 @@
         body = `<a href="#/staff/schools" class="dim">← ${L('기관', 'Schools')}</a><h1>${sch.name} ${off ? `<span class="badge warn" style="vertical-align:4px">${L('이용 멈춤', 'Paused')}</span>` : `<span class="badge ok" style="vertical-align:4px">${L('이용 중', 'Active')}</span>`}</h1><p class="sub">${L('원장님', 'Principal')} ${sch.admin} · ${L('이용권', 'Licence')} ${sch.licence.from} ~ ${sch.licence.to} · ${L('자리', 'Seats')} ${sch.licence.used}/${sch.licence.seats}</p>
         <div class="panel lic-panel"><div><h2 style="margin:0 0 4px">${L('이용권', 'Licence')}</h2><span class="dim">${off ? L('멈춤 · 원장님·선생님 화면에 안내가 뜨고, 수업 자료와 교실 태블릿이 잠겨요.', 'Paused · the principal and teachers see a notice; lesson materials and classroom tablets are locked.') : L('켜짐 · 반에서 수업 자료와 교실 태블릿을 쓸 수 있어요.', 'On · classes can use lesson materials and classroom tablets.')}</span></div>
           <button class="btn ${off ? 'primary' : ''}" id="licT">${off ? L('이용권 다시 켜기', 'Switch the licence back on') : L('이용권 잠시 멈추기', 'Pause the licence')}</button></div>
+        ${checksHtml(sch, act, true).replace(/<a class="dim"[^>]*href="#\/admin[^"]*"[^>]*>[^<]*<\/a>/, '')}
         <div class="panel scroll"><h2>${L('교실 태블릿 · 최근', 'Classroom tablet · latest')}</h2><table class="utab">${plays.map(a => `<tr><td>${uAgo(API.daysAgo(a.d))} ${a.t}${justNow(a)}</td><td>${esc(kidName(a.who))}</td><td>${a.kind === 'login' ? L('그림 비밀번호로 들어옴', 'Logged in with picture password') : `<span class="chip ${UCHIP[a.prog]}">${UPROG[a.prog].replace('GB Magic ', '')}</span>`}</td></tr>`).join('') || `<tr><td class="dim">${L('기록 없음', 'No records')}</td></tr>`}</table></div>
         <div class="grid2">
           <div class="panel"><h2>${L('반', 'Classes')}</h2><table>${sch.classes.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(dv(c.teacher))}</td><td><code>${c.code}</code></td></tr>`).join('')}</table></div>
@@ -1437,7 +1603,8 @@
       <div class="panel scroll"><table><tr><th>${L('언제', 'When')}</th><th>${L('누가', 'Who')}</th><th>${L('무엇을', 'What')}</th><th>${L('왜', 'Why')}</th></tr>
       ${o.log.map(l => `<tr><td>${l.at}</td><td>${dv(l.who)}</td><td>${esc(dv(l.what))}</td><td>${esc(dv(l.why))}</td></tr>`).join('')}</table></div>`;
     } else if (tab === 'consults') {
-      const { items, counselors } = await API.allInquiries();
+      let { items, counselors } = await API.allInquiries();
+      if (br) items = items.filter(q => mine(q.sido + ' ' + q.gu));
       const covered = new Set(counselors.flatMap(c => c.areas));
       const opt = q => `<select data-assign-q="${q.id}" aria-label="${q.id}"><option value="">${L('본사 (미배정)', 'GP head office (none)')}</option>${counselors.map(c => `<option value="${c.id}" ${q.counselor === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select>`;
       body = `<h1>${L('GP INSIGHT 문의', 'GP INSIGHT inquiries')}</h1><p class="sub">${L('모든 지역의 상담 문의예요. 담당 선생님이 없는 지역은 본사가 답하거나 선생님을 배정해요.', 'Inquiries from every area. Where no counsellor covers an area, GP head office answers or assigns one.')}</p>
@@ -1447,7 +1614,10 @@
         <div class="panel stat"><b>${counselors.length}</b><span>${L('상담 선생님', 'Counsellors')}</span></div>
       </div>
       <div class="panel scroll"><h2>${L('문의 목록', 'Inquiries')}</h2><table><tr><th>${L('번호', 'No.')}</th><th>${L('날짜', 'Date')}</th><th>${L('지역', 'Area')}</th><th>${L('보호자', 'Parent')}</th><th>${L('상태', 'Status')}</th><th>${L('담당', 'Counsellor')}</th></tr>
-      ${items.map(q => `<tr class="${q.counselor ? '' : 'row-alert'}"><td>${q.id}</td><td>${q.at}</td><td>${areaText(q)}</td><td>${esc(q.name)}</td><td>${statusBadge(q)}</td><td>${opt(q)}</td></tr>`).join('')}</table></div>
+      ${items.map(q => { const cn = q.counselor ? (counselors.find(c => c.id === q.counselor) || {}).name : L('GP 본사', 'GP head office');
+        return `<tr class="iq-top ${q.counselor ? '' : 'row-alert'}"><td>${q.id}</td><td>${q.at}</td><td>${areaText(q)}</td><td>${esc(q.name)}</td><td>${statusBadge(q)}</td><td>${opt(q)}</td></tr>
+        <tr class="iq-msg"><td></td><td colspan="5"><div class="iq-q"><span class="dim">${L('문의', 'Question')} · ${ageText(q.child)}${q.products && q.products.length ? ' · ' + q.products.map(id => prod(id) ? prod(id).name : id).join(', ') : ''}</span><p>${esc(q.text)}</p></div>
+          ${q.status === 'answered' ? `<div class="iq-reply"><b>${esc(cn)}</b> <span class="dim">${q.replyAt}</span><p>${esc(q.reply)}</p></div>` : ''}</td></tr>`; }).join('')}</table></div>
       <div class="panel"><h2>${L('서울 담당 지역', 'Seoul coverage')}</h2>${seoulMap(gu => covered.has('서울특별시 ' + gu) ? 'on' : '', null)}
         <p class="note" style="margin-top:10px">${L('색칠된 구는 담당 선생님이 있어요. 선생님은 GP가 모집해서 지역을 맡겨요.', 'Coloured districts have a counsellor. GP recruits counsellors and gives each one areas.')}</p></div>
       <div class="panel"><h2>${L('상담 선생님', 'Counsellors')} <button class="btn" data-x>${L('선생님 추가', 'Add a counsellor')}</button></h2><table>${counselors.map(c => `<tr><td>${c.name}</td><td>${c.areas.map(a => a.replace('서울특별시 ', '서울 ')).join(', ')}</td></tr>`).join('')}</table></div>`;
@@ -1455,13 +1625,15 @@
       const sub = tab.slice(4);   // '', classes, inbox, families, teachers, chats, money
       const item = MENU[1][1].find(([k]) => k === tab) || MENU[1][1][0];
       body = `<h1>GP FRIENDS <span class="dim" style="font-size:16px;font-weight:400">· ${item[1]}</span></h1>
-      ${gpfFrame('admin', '/admin' + (sub ? '/' + sub : ''), '', 900)}`;
+      ${gpfFrame('admin', '/admin' + (sub ? '/' + sub : ''), br ? `&branch=${br.id}&area=${encodeURIComponent(br.areas.join(','))}&approve=${br.can.approve ? 1 : 0}` : '', 900)}`;
     } else if (tab === 'usage') {
       if (arg && arg.startsWith('fam-')) {   // one family's per-child record: ask why first, like other screens with children's information
         const key = 'usage-' + arg, f = o.families.find(x => x.id === arg.slice(4));
         if (f && !shown.has(key) && !shown.has('family:' + f.id)) { askWhy(L(`${f.name} 님 가정 이용 기록 (아이별)`, `${f.name} family usage (per child)`), () => { shown.add(key); staff('usage', arg); }); return; }
       }
       body = usagePage(o, arg);
+    } else if (tab === 'branches') {
+      body = branchesPage(o);
     } else if (tab === 'alimtalk') {
       body = alimtalkPage(o);
     } else if (tab === 'data') {
@@ -1485,6 +1657,7 @@
     $app.querySelectorAll('[data-x]').forEach(b => b.onclick = notYet);
     $app.querySelectorAll('[data-assign-q]').forEach(sel => sel.onchange = async () => { await API.assignInquiry(sel.dataset.assignQ, sel.value); toast(L('담당을 바꿨어요', 'Counsellor changed')); staff('consults'); });
     if (tab === 'alimtalk') bindAlimtalk(o);
+    if (tab === 'branches') bindBranches();
     const licT = document.getElementById('licT');
     if (licT) licT.onclick = async () => { const off = (await API.school()).licence.state === 'paused'; await API.setLicenceState(off ? 'on' : 'paused'); toast(off ? L('이용권을 다시 켰어요 · 기관 화면에 바로 보여요', 'Licence back on · the school sees it straight away') : L('이용권을 멈췄어요 · 기관 화면에 안내가 떠요', 'Licence paused · the school sees a notice')); staff(tab, arg); };
     // clicking the menu item you are already on starts that GP FRIENDS screen again (e.g. back to the chat list)
@@ -1920,7 +2093,8 @@
   /* ---------- 관리자 site (admin.html, 8 Dec 2026) ----------
      GP staff work on a separate address that no customer page links to (real version: e.g. admin.gpeis.co.kr).
      Same data as the customer site; its own log-in: GP e-mail, password, then a 6-digit code. Everything opened is logged. */
-  let admStep = 0;
+  let admStep = 0, admWho = '', admEmail = 'gp-admin@gpeis.co.kr';   // the e-mail decides the account: 본사 or one 지사 (as in the real site)
+  const HQ_EMAIL = 'gp-admin@gpeis.co.kr';
   function adminLoginPage() {
     $app.innerHTML = topbar('') + `
     <main class="wrap"><div class="auth adm-login">
@@ -1929,11 +2103,14 @@
       <h1>${L('GPEIS 관리자', 'GPEIS admin')}</h1>
       <p>${L('admin.gpeis.co.kr (예시) · 고객 화면 어디에도 링크가 없는 주소예요.', 'admin.gpeis.co.kr (example) · no customer page links to this address.')}</p>
       <form id="admF" class="adm-form">
-        <label>${L('GP 이메일', 'GP e-mail')}<input name="em" value="gp-admin@gpeis.co.kr" autocomplete="off"></label>
+        <label>${L('GP 이메일', 'GP e-mail')}<input name="em" id="admEm" value="${esc(admEmail)}" autocomplete="off"></label>
         <label>${L('비밀번호', 'Password')}<input name="pw" type="password" value="sample-only" autocomplete="off"></label>
-        <button class="btn primary big" type="submit">${L('다음', 'Next')}</button></form>` : `
+        <div class="err" id="admErr" style="color:var(--warn);font-size:13px"></div>
+        <button class="btn primary big" type="submit">${L('다음', 'Next')}</button></form>
+      <details class="adm-sample"><summary>${L('샘플 계정 보기', 'Sample accounts')}</summary><p>${L('실제로는 사람마다 자기 계정 하나로 로그인하고, 계정이 본사인지 어느 지사인지 정해요. 샘플에서는 아래 이메일을 쓰면 돼요 (비밀번호는 그대로).', 'In the real site everyone logs in with their own account, and the account decides head office or which branch. In the sample, use one of these e-mails (keep the password).')}</p>
+        <ul><li><code>${HQ_EMAIL}</code> · ${L('GP 본사', 'GP head office')}</li>${API.branches().filter(b => b.status === 'on').map(b => `<li><code>${esc(b.contact)}</code> · ${esc(b.name)}</li>`).join('')}</ul></details>` : `
       <h1>${L('2단계 인증', 'Two-step check')}</h1>
-      <p>${L('GP 담당자 휴대폰으로 보낸 6자리 코드를 입력하세요.', 'Type the 6-digit code sent to the staff member\'s phone.')}</p>
+      <p>${admWho ? L(`<b>${esc((API.branches().find(b => b.id === admWho) || {}).name || '')}</b> 계정이에요. `, `<b>${esc((API.branches().find(b => b.id === admWho) || {}).name || '')}</b> account. `) : L('<b>GP 본사</b> 계정이에요. ', '<b>GP head office</b> account. ')}${L('휴대폰으로 보낸 6자리 코드를 입력하세요.', 'Type the 6-digit code sent to your phone.')}</p>
       <form id="admF" class="adm-form">
         <label>${L('인증 코드', 'Code')}<input name="code" class="adm-code" value="482913" maxlength="6" inputmode="numeric"></label>
         <button class="btn primary big" type="submit">${L('로그인', 'Log in')}</button>
@@ -1944,9 +2121,16 @@
     </div></main>`;
     document.getElementById('admF').onsubmit = async e => {
       e.preventDefault();
-      if (admStep === 0) { admStep = 1; adminLoginPage(); return; }
+      if (admStep === 0) {
+        const em = document.getElementById('admEm').value.trim().toLowerCase(), err = document.getElementById('admErr');
+        const b = API.branches().find(x => (x.contact || '').toLowerCase() === em);
+        if (em === HQ_EMAIL) admWho = '';
+        else if (b && b.status === 'on') admWho = b.id;
+        else { err.textContent = b ? L(`${b.name}는 아직 로그인할 수 없어요 (${b.status === 'ready' ? '준비 중' : '멈춤'}). 본사에 문의하세요.`, `${b.name} cannot log in yet (${b.status === 'ready' ? 'getting ready' : 'stopped'}). Ask head office.`) : L('GP 관리자 계정이 아니에요. 이메일을 확인해 주세요.', 'This is not a GP admin account. Check the e-mail.'); return; }
+        admEmail = em; admStep = 1; adminLoginPage(); return;
+      }
       e.submitter && (e.submitter.disabled = true);
-      await API.login('staff', 'gp-2fa'); admStep = 0; location.hash = '#/'; render();
+      await API.login('staff', 'gp-2fa', admWho ? { branch: admWho } : {}); admStep = 0; location.hash = '#/'; render();
     };
     const back = document.getElementById('admBack'); if (back) back.onclick = () => { admStep = 0; adminLoginPage(); };
   }
@@ -1997,6 +2181,24 @@
     if (!$modal.hidden || (ae && ae.matches && ae.matches('input,textarea,select'))) return;
     if (window.GP_ADMIN || /^#\/(teacher|admin|kid)/.test(location.hash)) render(true);
   });
+  /* 11 Dec: when a GP FRIENDS screen is shown inside this page, its 알림톡 preview floats on THIS page (always on screen),
+     not at the bottom of the frame. It reads the GP FRIENDS sample data and updates when the frame saves. */
+  const gpk = document.createElement('div'); gpk.id = 'gpk'; gpk.hidden = true; document.body.appendChild(gpk);
+  let gpkOpen = false;
+  const gpkDraw = () => {
+    const on = !!$app.querySelector('iframe.gpf-frame');
+    gpk.hidden = !on; document.documentElement.classList.toggle('gpk-open', on && gpkOpen);
+    if (!on) return;
+    const n = ((gpfDb() || {}).notices || []);
+    gpk.className = gpkOpen ? 'open' : '';
+    gpk.innerHTML = gpkOpen
+      ? `<header><span>📱 ${L('알림톡 미리보기', 'KakaoTalk preview')} <small>${L('실제로 보내지 않음', 'not really sent')} · ${n.length}</small></span><button type="button" data-gpk>${L('접기', 'Fold')} ›</button></header>
+         <div class="gpk-list">${n.slice(0, 30).map(x => `<div class="gpk-item"><div class="gpk-to">${L('알림톡', 'KakaoTalk')} → ${esc(x.to)}</div><div class="gpk-text">${esc(x.text)}</div><div class="gpk-at">${esc(x.at)}</div></div>`).join('') || `<p class="dim" style="text-align:center;margin:30px 10px">${L('아직 보낸 알림톡이 없어요.<br>신청·확정·출발을 누르면 여기에 떠요.', 'Nothing sent yet.<br>Sign-ups, confirmations and departures show here.')}</p>`}</div>`
+      : `<button type="button" class="gpk-btn" data-gpk title="${L('알림톡 미리보기', 'KakaoTalk preview')}"><span class="gpk-ic">💬</span>${n.length ? `<b class="gpk-n">${n.length > 99 ? '99+' : n.length}</b>` : ''}<span class="gpk-lb">${L('알림톡', 'KakaoTalk')}</span></button>`;
+    gpk.querySelector('[data-gpk]').onclick = () => { gpkOpen = !gpkOpen; gpkDraw(); };
+  };
+  new MutationObserver(gpkDraw).observe($app, { childList: true });
+  window.addEventListener('storage', e => { if (e.key === 'gpf-demo-v2') gpkDraw(); });
   paintBar();
   render();
 })();

@@ -168,3 +168,70 @@ tr:last-child td{border-bottom:0}
 .embed-admin .desk > .side{display:none}
 .embed-admin .main{padding:4px 2px 18px}
 .back{display:inline-block;margin:0 0 10px;color:var(--muted);text-decoration:none;font-size:13px}.back:hover{color:var(--ink)}
+
+/* 공지사항 */
+details.bd{border-bottom:1px solid var(--line);padding:10px 4px}
+details.bd:last-child{border-bottom:0}
+details.bd summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+details.bd summary::-webkit-details-marker{display:none}
+details.bd summary .muted{font-size:12px;margin-left:auto}
+details.bd.new summary b::after{content:'N';display:inline-block;margin-left:5px;background:#ff7a59;color:#fff;font-size:10px;border-radius:999px;padding:0 5px;vertical-align:2px}
+details.bd p{margin:8px 0 2px;font-size:13px;line-height:1.6;color:#3b4054}
+.ph-body details.bd summary .muted{margin-left:0;width:100%}
+a.bd-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-decoration:none;color:inherit;margin-bottom:16px;font-size:13.5px}
+a.bd-top .muted{margin-left:auto;font-size:12px}
+.fld textarea{border:0;padding:2px 0;width:100%;background:transparent;font-size:13.5px;outline:none;resize:vertical}
+
+/* GP 채팅 (9 Dec): one chat per family with GP */
+.gpc-head{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip-btn:hover{border-color:var(--brand);color:var(--brand)}
+.qcls{width:100%;margin-bottom:8px;border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.msg .fw{font-size:11px;opacity:.75}
+.tnote{font-size:12.5px;margin-top:6px;background:#fff3d9;border-radius:8px;padding:5px 8px}
+
+/* 11 Dec: 알림톡 preview is a column on the right edge; the page gets out of its way */
+.kpanel{top:12px;bottom:12px;right:12px;width:290px;max-height:none}
+html.kp-open body{padding-right:306px}
+html.kp-min body{padding-bottom:84px}
+.kpanel header{flex-wrap:nowrap;gap:8px}
+.kpanel header small{display:block;font-size:11px;opacity:.7;font-weight:400}
+.kpanel .kl{flex:1}
+.kpanel.min{top:auto;bottom:18px;right:18px;width:auto;height:auto;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.kfold{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.kfold .kic{width:54px;height:54px;border-radius:50%;background:#fee500;display:grid;place-items:center;font-size:25px;box-shadow:0 6px 18px rgba(20,30,60,.28);transition:transform .15s}
+.kfold:hover .kic{transform:scale(1.07)}
+.kfold .klabel{font-size:11px;font-weight:700;color:#3c3f52;background:#fff;border-radius:999px;padding:1px 8px;box-shadow:0 2px 6px rgba(20,30,60,.12)}
+.kcount{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#ff5a3c;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;box-sizing:border-box}
+@media (max-width:760px){
+  html.kp-open body,html.kp-min body{padding-right:0}
+  .kpanel{top:auto;width:calc(100% - 24px);max-height:55vh}
+}
+a.trow{text-decoration:none;color:inherit;border-radius:9px;padding-left:6px;padding-right:6px}
+a.trow:hover{background:#f1f3fb}
+
+/* 학부모·아이: organised list (11 Dec) */
+.fam-q{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:12px}
+.fdong{margin-bottom:10px}
+.fdong select{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;background:#fff}
+.ftabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px}
+.ftabs button{border:0;background:none;padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted)}
+.ftabs button b{font-weight:700;color:var(--ink);margin-left:2px}
+.ftabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+.ftabs button.todo b{color:#d4542f}
+.ffilters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ffilters select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px;background:#fff}
+.fsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+th.sortable{cursor:pointer}th.sortable.on{color:var(--brand)}
+tr.frow{cursor:pointer}tr.frow:hover td{background:#f6f7fc}
+tr.frow a{color:inherit;text-decoration:none}
+.pager{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:30px;padding:4px 6px;cursor:pointer;font-size:12.5px}
+.pager button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pager .muted{margin-left:8px;font-size:12px}
+details.fgroup{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:0 10px}
+details.fgroup summary{cursor:pointer;padding:9px 2px;font-size:13.5px}
+/* inside the platform the outer page shows the 알림톡 preview (always on screen), so the frame hides its own */
+.embed .kpanel{display:none!important}
+html.embed.kp-open body,html.embed.kp-min body{padding-right:0;padding-bottom:0}
