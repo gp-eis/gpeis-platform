@@ -2237,3 +2237,26 @@ tr.iq-top td:first-child, tr.iq-top td:nth-child(2) { white-space: nowrap; }
 .gpk-at { padding: 0 10px 6px; color: var(--muted); font-size: 11px; text-align: right; }
 html.gpk-open body { padding-right: 316px; }
 @media (max-width: 760px) { html.gpk-open body { padding-right: 0; } #gpk.open { top: auto; width: calc(100% - 24px); max-height: 60vh; } }
+
+a.lesson-btn{color:inherit;text-decoration:none}
+
+/* 14 Dec: English labels are longer; let the 이용 기록 status badges wrap so the table fits a 1024px screen */
+html[lang="en"] .utab .badge { white-space: normal; }
+/* 지사 관리자 list: names on one line, room for the "할 수 있는 일" lines (English is longer) */
+.brtab td:first-child { white-space: nowrap; }
+.brtab td:nth-child(3) { min-width: 110px; }
+.brtab td:nth-child(4) { min-width: 140px; font-size: 12px !important; line-height: 1.45; }
+.brtab td:last-child button { display: block; width: 100%; margin: 3px 0; padding: 5px 10px; white-space: nowrap; }
+
+/* ===== GB Kinder card beside Play Kinder (user, 23 Dec 2026): GB colours, the three level books of this number bobbing, GB mark + name ===== */
+.pgroup .pcard.stripe-gbk { --blk: radial-gradient(circle at 86% 24%, #f6d77a 0 22px, transparent 23px), linear-gradient(90deg, #0b6b82 0 58%, #f3ead6 58%); }
+.sh.kslide.gbk-slide { aspect-ratio: 800 / 484; width: min(100%, 300px); }
+.pgroup .pcard.stripe-gbk .body h3.gbk-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font: 800 clamp(30px, 3.2vw, 40px)/1 var(--sans); color: #0b6b82; letter-spacing: -.01em; }
+.gbk-logo img { height: 1.25em; width: auto; padding: 4px 6px; border-radius: 8px; background: #0b6b82; }
+.pcell.stripe-gbk { min-width: 0; }
+.pcell.stripe-gbk .kbtns .actions { gap: 6px; flex-wrap: nowrap; }
+.pcell.stripe-gbk .kbtns .btn { padding: 7px 11px; font-size: 13.5px; white-space: nowrap; }
+.stripe-gbk .kbtns .actions { gap: 8px; }
+.stripe-gbk .kbtns .actions .btn { font-size: 16px; padding: 9px 18px; }
+.stripe-gbk .kbtns .btn.primary { background: #0b6b82; border-color: #0b6b82; }
+.stripe-gbk .kbtns .btn:not(.primary) { border-color: #0b6b82; color: #0b6b82; }

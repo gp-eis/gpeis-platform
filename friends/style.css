@@ -235,3 +235,12 @@ details.fgroup summary{cursor:pointer;padding:9px 2px;font-size:13.5px}
 /* inside the platform the outer page shows the 알림톡 preview (always on screen), so the frame hides its own */
 .embed .kpanel{display:none!important}
 html.embed.kp-open body,html.embed.kp-min body{padding-right:0;padding-bottom:0}
+
+/* 14 Dec: programme links for visiting teachers + language switch in the demo bar */
+a.btn.matl{width:100%;justify-content:center;background:#eef2ff;border-color:#c9d3fb;color:#2d3a8c;font-weight:600}
+a.matl.s{display:inline-block;font-size:11.5px;color:#2d3a8c;text-decoration:none;background:#eef2ff;border:1px solid #c9d3fb;border-radius:999px;padding:1px 8px;margin-top:3px;white-space:nowrap}
+a.matl.s:hover,a.btn.matl:hover{background:#dfe6ff}
+.blk a.matl.s{display:block;width:fit-content;margin-top:4px}
+.langsw{display:inline-flex;border:1px solid #d9b75a;border-radius:999px;overflow:hidden;margin-right:6px}
+.langsw button{border:0;background:transparent;padding:3px 10px;font-size:12px;cursor:pointer}
+.langsw button.on{background:#7a5a00;color:#fff}
