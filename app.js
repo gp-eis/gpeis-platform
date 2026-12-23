@@ -611,7 +611,7 @@
             <div class="pic"><div class="sh kslide gbk-slide" aria-hidden="true"><div class="sh-track">${[1, 2, 3, 4, 1].map(n => `<img src="assets/gbkinder/page-${lang === 'en' ? 'en' : 'ko'}-${n}.webp" alt="">`).join('')}</div></div></div>
             <div class="body"><h3 class="gbk-logo"><img src="assets/gbkinder/gb-mark-cream.png" alt="GB"><span>GB Kinder</span></h3></div>
           </article>
-          <div class="pbelow noprice kbtns"><div class="actions"><button class="btn primary" id="gbKinderBuy">${L('구독하기', 'Subscribe')}</button><button class="btn" id="gbKinderTry">${L('맛보기', 'Sample')}</button></div></div>
+          <div class="pbelow noprice kbtns"><div class="actions"><button class="btn primary" id="gbKinderBuy">${L('구독하기', 'Subscribe')}</button><a class="btn" id="gbKinderTry" href="https://gp-eis.github.io/gb-kinder/" target="_blank" rel="noopener">${L('맛보기', 'Sample')}</a></div></div>
         </div>`;
     $app.innerHTML = topbar(authNav()) + `
     <main class="wrap">
@@ -654,7 +654,7 @@
     // Play Kinder links: EES / ELS goes to the existing Wix site; the other two links are not ready yet (19 Nov 2026)
     { const kb = document.getElementById('kinderBuy'); if (kb) kb.onclick = () => toast(L('실제 사이트에서는 Play Kinder 구독 결제로 이동해요', 'The real site goes to the Play Kinder subscription')); }
     { const gb = document.getElementById('gbKinderBuy'); if (gb) gb.onclick = () => toast(L('실제 사이트에서는 GB Kinder 구독 결제로 이동해요', 'The real site goes to the GB Kinder subscription')); }
-    { const gt = document.getElementById('gbKinderTry'); if (gt) gt.onclick = () => toast(L('GB Kinder 맛보기는 곧 연결돼요', 'The GB Kinder sample is coming soon')); }
+    // GB Kinder 맛보기 (user, 24 Dec 2026): the demo is live, so the button is a link to https://gp-eis.github.io/gb-kinder/ (new tab)
     $app.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
       if (!API.session() || API.session().role !== 'parent') { sessionStorage.setItem('gpdemo.after', b.dataset.buy); location.hash = '#/login'; return; }
       checkout(b.dataset.buy);
