@@ -601,7 +601,7 @@
             <a class="pmore" href="#/books?p=k-pbl">${EYE}<span>${L('자세히 보기', 'See more')}</span></a>
             <div class="body"><h3>${KLOGO}</h3></div>
           </article>
-          <div class="pbelow noprice kbtns"><div class="actions"><button class="btn primary" id="kinderBuy">${L('구독하기', 'Subscribe')}</button><a class="btn" href="#/open?p=kinder">${L('맛보기', 'Sample')}</a></div></div>
+          <div class="pbelow noprice kbtns"><div class="actions"><button class="btn primary" id="kinderBuy">${L('구독하기', 'Subscribe')}</button><a class="btn" id="kinderTry" href="https://gp-friends.gpeishagwon.workers.dev/" target="_blank" rel="noopener">${L('맛보기', 'Sample')}</a></div></div>
         </div>`;
     // GB Kinder (user, 23 Dec 2026): GB's second programme, for kindergartens, ages 3-5, in class and at home. Its own website is
     // being made in Desktop/Claude/gb-kinder. Like the other cards it shows inside book pages, sliding (user, 23 Dec): The Best Gift
@@ -654,6 +654,7 @@
     // Play Kinder links: EES / ELS goes to the existing Wix site; the other two links are not ready yet (19 Nov 2026)
     { const kb = document.getElementById('kinderBuy'); if (kb) kb.onclick = () => toast(L('실제 사이트에서는 Play Kinder 구독 결제로 이동해요', 'The real site goes to the Play Kinder subscription')); }
     { const gb = document.getElementById('gbKinderBuy'); if (gb) gb.onclick = () => toast(L('실제 사이트에서는 GB Kinder 구독 결제로 이동해요', 'The real site goes to the GB Kinder subscription')); }
+    // Play Kinder 맛보기 (user, 28 Dec 2026): opens https://gp-friends.gpeishagwon.workers.dev/ in a new tab instead of the old #/open?p=kinder sample videos
     // GB Kinder 맛보기 (user, 24 Dec 2026): the demo is live, so the button is a link to https://gp-eis.github.io/gb-kinder/ (new tab)
     $app.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
       if (!API.session() || API.session().role !== 'parent') { sessionStorage.setItem('gpdemo.after', b.dataset.buy); location.hash = '#/login'; return; }
