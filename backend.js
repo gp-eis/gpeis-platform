@@ -13,8 +13,8 @@
 
   const PRODUCTS = [
     { id: 'library', name: 'GB Magic Library', ko: '매직 라이브러리', price: 80000, color: 'gb',
-      line: '144권의 책에서 시작하는 읽기·탐구·영어 글쓰기. 책 속에서 질문을 찾고, 생각을 나만의 글로.', unit: '권', total: 12,
-      lineEn: 'Reading, exploring and writing in English, starting from 144 books. Find questions in books and put your own thoughts into words.', unitEn: ' books' },
+      line: '책에서 시작하는 읽기·탐구·영어 글쓰기. 책 속에서 질문을 찾고, 생각을 나만의 글로.', unit: '권', total: 12,
+      lineEn: 'Reading, exploring and writing in English, starting from books. Find questions in books and put your own thoughts into words.', unitEn: ' books' },
     { id: 'math', name: 'Fresh Math', ko: '프레시 매스', price: 50000, color: 'math',
       line: '숲에서 발견하는 수학, 놀이로 키우는 사고력. 자연물을 세고 비교하고 분류하며 수학을 경험해요.', unit: '트레일', total: 4,
       lineEn: 'Maths found in the forest, thinking grown through play: count, compare and sort things from nature.', unitEn: ' trails' },
