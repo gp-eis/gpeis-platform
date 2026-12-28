@@ -1847,7 +1847,8 @@
           : `<div class="bp-shelf-row">${sh.books.length ? sh.books.map(b => cover(b, '', sh.grid)).join('') : ''}</div>`}</section>`).join('')}</div>`;
     // GB Magic Library: one card per number with its two books, Reading Book and Reading Literacy (boss, 14 Nov: no story covers)
     const gbView = v => `<div class="bp-rows two">${v.rows.map(r => `<section class="bp-row"><div class="bp-row-h"><b>${r.no}</b><span>Level ${v.key} · ${r.no}</span></div>
-        <div class="bp-row-books">${[['Reading Book', r.rb], ['Reading Literacy', r.wb]].map(([t, cv]) => `<figure class="bp-cover"><img src="${cv.img}" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
+        ${r.trio ? `<ul class="bp-trio">${r.trio.map(t => `<li><img src="${lang === 'en' ? t.img.en : t.img.ko}" alt=""><span><small>${t.lv}</small><b>${L(t.ko, t.en)}</b></span></li>`).join('')}</ul>`   // Level A: three stories a number (28 Dec)
+          : `<div class="bp-row-books">${[['Reading Book', r.rb], ['Reading Literacy', r.wb]].map(([t, cv]) => `<figure class="bp-cover"><img src="${cv.img}" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>`}</section>`).join('')}</div>`;
     const body = !lv ? `<p class="bk-none">${''}</p>` : `
         <div class="bp-bar"><div class="bp-pills">${levels.length < 2 ? '' : levels.map(x => `<button class="bp-pill ${x === lv ? 'on' : ''}" data-plevel="${x.key}">Level ${x.key}${x.age[0] ? `<small>${L(x.age[0], x.age[1])}</small>` : ''}</button>`).join('')}</div></div>
         ${lv.lead ? `<p class="bp-lead">${L(lv.lead[0], lv.lead[1])}</p>` : ''}

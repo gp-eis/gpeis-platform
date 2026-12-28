@@ -2260,3 +2260,10 @@ html[lang="en"] .utab .badge { white-space: normal; }
 .stripe-gbk .kbtns .actions .btn { font-size: 16px; padding: 9px 18px; }
 .stripe-gbk .kbtns .btn.primary { background: #0b6b82; border-color: #0b6b82; }
 .stripe-gbk .kbtns .btn:not(.primary) { border-color: #0b6b82; color: #0b6b82; }
+
+/* GB Magic Library Level A: three stories a number, cover + level + title (28 Dec 2026) */
+.bp-trio { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bp-trio li { display: grid; grid-template-columns: 116px 1fr; gap: 12px; align-items: center; }
+.bp-trio img { width: 116px; aspect-ratio: 560 / 316; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(21, 30, 75, .14); }
+.bp-trio small { display: block; font: 600 11.5px/1.2 var(--sans); color: #7a8099; margin-bottom: 3px; }
+.bp-trio b { display: block; font-size: 14px; line-height: 1.3; word-break: keep-all; }
