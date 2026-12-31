@@ -179,6 +179,10 @@
   // the programme pages: worksheet covers only
   C['p-pbl'] = { levels: [one(L => 'Worksheets', [bk('Level A · 10 · Park Ranger', cat('ws-park-ranger-cover'), 'ws-park-ranger'), bk('Level B · 10 · Cave Explorer', cat('ws-cave-explorer-cover'), 'ws-cave-explorer')])] };
   C['p-pbl'].levels[0].shelves[0].title = 'Worksheets';
+  /* ---- 29 Dec 2026 (user): each programme's book on its shelf shows that programme's opener page from the GPFIS Book
+     (worksheets/gpfis-book proofs 02 / 07 / 12 → assets/catalog/<pbl|lgr|fm>-open-NN.webp). Numbers 4 – 24 are TENTATIVE covers in the same design
+     (worksheets/gpfis-book/openers24.cjs, python make_openers24.py site); each is replaced by the real opener when its book is built. ---- */
+  const OPENERS = 24, cov24 = (k, i) => cat(k + (i < OPENERS ? '-open-' : '-cover-') + String(i + 1).padStart(2, '0'));
   /* ---- 23 Nov 2026 (user): the 24 Start PBL worksheet covers, one per number of the 24-number 목차
      (worksheets/start-pbl/covers, pages turned into assets/catalog/pbl-cover-NN.webp). Covers only for now, no look-inside. ---- */
   {
@@ -186,7 +190,7 @@
       'The Amazing World of Animals', 'How Animals Live', 'Exploring the Seven Continents', 'Discovering the Five Oceans', 'Material Culture', 'Intangible Culture',
       'Our Beautiful Earth', 'Let’s Save Our Earth!', 'Exploring Our World', 'Amazing Discoveries', 'My Amazing Body', 'How My Body Works',
       'Matter, Energy & Motion', 'Earth & Natural Phenomena', 'Great Minds That Changed the World', 'War and Peace: People Who Changed History', 'Our Future World', 'Beyond Earth'];
-    C['p-pbl'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', PBL24.map((t, i) => bk(`Start PBL · ${i + 1}`, cat('pbl-cover-' + String(i + 1).padStart(2, '0'))))));
+    C['p-pbl'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', PBL24.map((t, i) => bk(`Start PBL · ${i + 1}`, cov24('pbl', i)))));
   }
   C['p-lgr'] = { levels: [one('Worksheets', [bk('Phonics Reading Story', cat('phonics-reading-story-cover'), 'phonics-reading-story')])] };
   /* ---- 23 Nov 2026 (user): the 24 Let's Go Readers worksheet covers, one per number of the 24-number 목차
@@ -196,7 +200,7 @@
       'Short a · 1', 'Short a · 2', 'Short e and i · 1', 'Short e and i · 2', 'Short o and u · 1', 'Short o and u · 2',
       'Double Consonants 1 · 1', 'Double Consonants 1 · 2', 'Double Consonants 2 · 1', 'Double Consonants 2 · 2', 'Double Vowels · 1', 'Double Vowels · 2',
       'Magic e · 1', 'Magic e · 2', 'Soft Sounds', 'Hard Sounds and y', 'Word Sorting and Sound Rules', 'Reading New Words'];
-    C['p-lgr'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', LGR24.map((t, i) => bk(`${i + 1} · ${t}`, cat('lgr-cover-' + String(i + 1).padStart(2, '0'))))));
+    C['p-lgr'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', LGR24.map((t, i) => bk(`${i + 1} · ${t}`, cov24('lgr', i)))));
   }
   C['p-fm'] = { levels: [one('Worksheets', [bk('Shapes · Time · Weight', cat('ws-fresh-math-cover'), 'ws-fresh-math')])] };
   /* ---- 23 Nov 2026 (user): the 24 Fresh Math worksheet covers, one per number of the 24-number 목차
@@ -205,37 +209,38 @@
     const FM24 = ['Shapes Around Us', 'Shape Builders', 'Lines Everywhere', 'Lines & Angles', 'Blocks & Balls', 'Build It Up!', "Let's Measure!", 'Long & Short',
       'Big & Small', 'Cover It Up!', 'Weigh It!', 'Heavy & Light', 'Find the Pattern', 'Make a Pattern', 'Sort It Out', 'Sort & Count',
       'My Day', 'Telling Time', 'Add & Subtract', 'Carry & Borrow', 'Times Tables', 'Share It Equally', 'Fractions & Decimals', 'Mixed Calculation'];
-    C['p-fm'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', FM24.map((t, i) => bk(`Fresh Math · ${i + 1}`, cat('fm-cover-' + String(i + 1).padStart(2, '0'))))));
+    C['p-fm'].levels[0].shelves.unshift(shelf('Worksheets · 1 – 24', '', FM24.map((t, i) => bk(`Fresh Math · ${i + 1}`, cov24('fm', i)))));
   }
   /* ---- 23 Nov 2026 (user): "there are now 2 worksheets, so just add the 보기 on the first book" — same for Start PBL and
      Let's Go Readers. Each programme page keeps only the 1 – 24 shelf (the older sample shelves are gone from the tab; their
      pages stay in BOOKS), number 1 opens its real worksheets (spreads copied from worksheets/<programme>/<set> as
      assets/worksheets/<fm|pbl|lgr>-01-N.webp), and the shelf is an even grid: 6 a row on a computer, 4 on a tablet, 3 on a phone. ---- */
   {
-    const spreads = (key, n, name) => Array.from({ length: n }, (_, k) => ({ img: `assets/worksheets/${key}-01-${k + 1}.webp`, t: `${name}, spread ${k + 1}` }));
+    /* 29 Dec 2026 (user): the 보기 shows the GPFIS Book's own pages, not the older 32-page worksheet sets: the cover is the programme's
+       opener page and the two spreads are its four week pages (worksheets/gpfis-book proofs → assets/worksheets/gb<N>-<pbl|lgr|fm>-<1|2>.webp,
+       made by python make_openers24.py site). Books 1 – 3 are built; add a row here when the next book is.
+       The old pictures (assets/worksheets/<pbl|lgr|fm>-01-N.webp) are no longer used. */
+    const wk2 = (key, n, name) => [1, 2].map(k => ({ img: `assets/worksheets/gb${n}-${key}-${k}.webp`, t: `${name}, weeks ${k * 2 - 1} and ${k * 2}` }));
+    const mk = (p, key, series, prog, noteKo, noteEn) => (n, title, ko, en) => [p, n - 1, { id: `ws-${key}-0${n}`, series, title: `${prog} · ${n} · ${title}`, kind: prog, cover: cov24(key, n - 1), seal: ['No.', String(n)], no: String(n), ko, en,
+      note: [`표지 옆 장들은 GPFIS Book ${n}의 ${prog} 4주 내용이에요. ${noteKo}`, `The pages beside the cover are the four ${prog} weeks of GPFIS Book ${n}: ${noteEn}`],
+      facts: [[prog + ' · GPFIS', prog + ' · GPFIS'], [`${n} · ${title}`, `${n} · ${title}`], ['4주 · 한 주에 한 쪽', '4 weeks · one page a week']], sheets: wk2(key, n, `${prog} ${n}`) }];
+    const pbl = mk('p-pbl', 'pbl', 'ees', 'Start PBL', '한 주에 한 쪽, 이야기를 읽고 답을 써요.', 'one page a week, a story to read and questions to answer.'),
+      lgr = mk('p-lgr', 'lgr', 'lgr', "Let's Go Readers", '한 주에 글자 하나, 낱말과 문법을 함께 배워요.', 'one letter a week, with its words and grammar.'),
+      fm = mk('p-fm', 'fm', 'fm', 'Fresh Math', '한 주에 한 쪽, 읽고 이야기하고 활동해요.', 'one page a week: read, discuss and do the activity.');
     const FIRST = [
-      ['p-fm', { id: 'ws-fm-01', series: 'fm', title: 'Fresh Math · 1 · Shapes Around Us', kind: 'Fresh Math', cover: cat('fm-cover-01'), seal: ['No.', '1'],
-        ko: '꼭짓점과 변을 세어 보고, 주변에서 도형을 찾고, 직접 만들고 나누어 보는 4주 Discussion Book이에요.',
-        en: 'Four weeks of worksheets: count vertices and sides, find shapes all around, then build and split them.',
-        note: ['표지 옆 장들은 Fresh Math 1번 Discussion Book 전체예요. 표지와 차례, 4주 32쪽, 정답 2쪽이 있어요.', 'The pages beside the cover are the whole Fresh Math number 1 set: cover, contents, 32 pages over four weeks and 2 answer pages.'],
-        facts: [['Fresh Math · GPFIS', 'Fresh Math · GPFIS'], ['1 · Shapes Around Us (Vertices)', '1 · Shapes Around Us (Vertices)'], ['4주 · 32쪽 + 정답', '4 weeks · 32 pages + answers']],
-        sheets: spreads('fm', 18, 'Fresh Math 1') }],
-      ['p-pbl', { id: 'ws-pbl-01', series: 'ees', title: 'Start PBL · 1 · All About Me', kind: 'Start PBL', cover: cat('pbl-cover-01'), seal: ['No.', '1'],
-        ko: '나의 이름과 얼굴, 감정, 좋아하는 것과 잘하는 것, 나의 하루와 꿈을 그리고 쓰며 나를 알아가요.',
-        en: 'Children get to know themselves: their name and face, feelings, what they like and can do, their day and their dreams.',
-        note: ['표지 옆 장들은 Start PBL 1번 Speech Book 전체예요. 표지와 차례, 4주 32쪽이 있어요.', 'The pages beside the cover are the whole Start PBL number 1 set: cover, contents and 32 pages over four weeks.'],
-        facts: [['Start PBL · GPFIS', 'Start PBL · GPFIS'], ['1 · All About Me', '1 · All About Me'], ['4주 · 32쪽', '4 weeks · 32 pages']],
-        sheets: spreads('pbl', 17, 'Start PBL 1') }],
-      ['p-lgr', { id: 'ws-lgr-01', series: 'lgr', title: "Let's Go Readers · 1 · Letters A–D", kind: "Let's Go Readers", cover: cat('lgr-cover-01'), seal: ['No.', '1'],
-        ko: 'A, B, C, D로 시작하는 낱말마다 짧은 이야기를 읽고, 이해 질문과 파닉스, 이름 낱말·움직임 낱말 활동을 해요.',
-        en: 'A short story for each A, B, C and D word, with reading questions, phonics, and naming and doing words.',
-        note: ['표지 옆 장들은 Let’s Go Readers 1번 Speaking Book 전체예요. 이야기 24편, 한 편마다 이야기 쪽과 활동 쪽이 있어요.', 'The pages beside the cover are the whole Let’s Go Readers number 1 set: 24 stories, each with a story page and an activity page.'],
-        facts: [["Let's Go Readers · GPFIS", "Let's Go Readers · GPFIS"], ['1 · Letters A–D', '1 · Letters A–D'], ['이야기 24편 · 50쪽', '24 stories · 50 pages']],
-        sheets: spreads('lgr', 25, "Let's Go Readers 1") }]];
-    FIRST.forEach(([p, b]) => {
-      window.BOOKS.push({ level: '', no: '1', talk: [], ...b });
+      pbl(1, 'All About Me', '페니의 이야기를 읽으며 나의 이름, 생김새, 스타일, 성격을 알아가요.', 'Children read Penny’s stories and learn about names, looks, style and personality.'),
+      pbl(2, 'My Friends & Me', '새 친구 미아를 만나고, 같은 점과 다른 점, 친절, 팀워크를 이야기로 배워요.', 'Children meet a new friend, find what is the same and different, and learn kindness and teamwork through stories.'),
+      pbl(3, 'My Family', '페니의 가족을 만나고, 여러 가족의 모습, 집안일 돕기, 사랑과 돌봄을 이야기로 배워요.', 'Children meet Penny’s family, see all kinds of families, help at home, and learn about love and care.'),
+      lgr(1, 'Letters A–D', 'A, B, C, D로 시작하는 낱말을 배우고, 명사와 동사로 문장을 만들어요.', 'Children learn words that start with A, B, C and D, and make sentences with nouns and verbs.'),
+      lgr(2, 'Letters E–H', 'E, F, G, H로 시작하는 낱말을 배우고, 명사와 동사로 문장을 만들어요.', 'Children learn words that start with E, F, G and H, and make sentences with nouns and verbs.'),
+      lgr(3, 'Letters I–L', 'I, J, K, L로 시작하는 낱말을 배우고, 형용사와 인칭대명사로 문장을 만들어요.', 'Children learn words that start with I, J, K and L, and make sentences with adjectives and personal pronouns.'),
+      fm(1, 'Shapes Around Us', '원, 삼각형, 사각형, 다각형과 입체도형의 이름을 배우고 변과 꼭짓점을 세어 봐요.', 'Children name circles, triangles, quadrilaterals, polygons and solid shapes, and count their sides and vertices.'),
+      fm(2, 'Shape Builders', '변과 꼭짓점을 세고, 도형을 자르고 붙이고, 칠교로 그림을 만들어요.', 'Children count sides and vertices, cut and join shapes, and make pictures with a tangram.'),
+      fm(3, 'Lines Everywhere', '곧은 선과 굽은 선을 찾고, 선분·직선·반직선을 배우고, 점을 이어 선분을 세어요.', 'Children find straight and curved lines, learn line segments, lines and rays, and count the segments between dots.')];
+    FIRST.forEach(([p, i, b]) => {
+      window.BOOKS.push({ level: '', talk: [], ...b });
       const sh = C[p].levels[0].shelves[0];
-      sh.books[0].id = b.id; sh.grid = true;
+      sh.books[i].id = b.id; sh.grid = true;
       C[p].levels[0].shelves = [sh];
     });
   }
